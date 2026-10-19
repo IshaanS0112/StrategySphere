@@ -16,6 +16,7 @@ import type {
   UncertaintyAnalysis,
 } from "../api/types";
 import { useBreadcrumb } from "../components/AppShell";
+import CopyButton from "../components/CopyButton";
 import AttractivenessMatrix from "../components/AttractivenessMatrix";
 import PortersView from "../components/PortersView";
 import ScenarioPanel from "../components/ScenarioPanel";
@@ -23,6 +24,9 @@ import PricingView from "../components/PricingView";
 import ReportView from "../components/ReportView";
 import SensitivityPanel from "../components/SensitivityPanel";
 import SWOTGrid from "../components/SWOTGrid";
+import { PageSkeleton } from "../components/Skeleton";
+import StageNav, { type StageLink } from "../components/StageNav";
+import { useToast } from "../components/Toast";
 import UncertaintyPanel from "../components/UncertaintyPanel";
 
 type Stage =
@@ -34,7 +38,18 @@ type Stage =
   | "scenario"
   | "uncertainty";
 
+const STAGE_LABEL: Record<Stage, string> = {
+  swot: "SWOT",
+  matrix: "Matrix",
+  pricing: "Pricing",
+  report: "Report",
+  porters: "Five Forces",
+  scenario: "Scenario",
+  uncertainty: "Uncertainty",
+};
+
 function StageShell({
+  id,
   index,
   title,
   subtitle,
@@ -42,6 +57,7 @@ function StageShell({
   done,
   children,
 }: {
+  id: string;
   index: number;
   title: string;
   subtitle: string;
@@ -50,7 +66,7 @@ function StageShell({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="space-y-3 scroll-mt-20">
+    <section id={id} className="scroll-mt-20 space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 gap-3">
           {/* The step number carries whether the stage has run, so the page
@@ -105,6 +121,7 @@ export default function CompanyDetail() {
   const [margin, setMargin] = useState("40");
   const [basis, setBasis] = useState("MARGIN");
 
+  const toast = useToast();
   const [busy, setBusy] = useState<Stage | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -162,8 +179,11 @@ export default function CompanyDetail() {
       }
       if (stage === "report") setReport(await api.runReport(companyId));
       if (stage === "porters") setPorters(await api.runPorters(companyId));
+      toast({ tone: "success", title: `${STAGE_LABEL[stage]} recomputed` });
     } catch (err) {
-      setError((err as Error).message);
+      const message = (err as Error).message;
+      setError(message);
+      toast({ tone: "error", title: `${STAGE_LABEL[stage]} failed`, detail: message });
     } finally {
       setBusy(null);
     }
@@ -181,8 +201,11 @@ export default function CompanyDetail() {
           persist_inputs: inputs !== undefined,
         }),
       );
+      toast({ tone: "success", title: "Uncertainty sampled", detail: "10,000 seeded draws" });
     } catch (err) {
-      setError((err as Error).message);
+      const message = (err as Error).message;
+      setError(message);
+      toast({ tone: "error", title: "Uncertainty failed", detail: message });
     } finally {
       setBusy(null);
     }
@@ -198,8 +221,11 @@ export default function CompanyDetail() {
     try {
       const created = await api.createScenario(companyId, body);
       setScenarios((prev) => [...prev, created]);
+      toast({ tone: "success", title: `Scenario "${created.name}" saved` });
     } catch (err) {
-      setError((err as Error).message);
+      const message = (err as Error).message;
+      setError(message);
+      toast({ tone: "error", title: "Scenario failed", detail: message });
     } finally {
       setBusy(null);
     }
@@ -209,15 +235,19 @@ export default function CompanyDetail() {
     try {
       await api.deleteScenario(companyId, scenarioId);
       setScenarios((prev) => prev.filter((s) => s.id !== scenarioId));
+      toast({ tone: "info", title: "Scenario deleted" });
     } catch (err) {
-      setError((err as Error).message);
+      const message = (err as Error).message;
+      setError(message);
+      toast({ tone: "error", title: "Delete failed", detail: message });
     }
   }
 
   if (!company) {
+    if (!error) return <PageSkeleton />;
     return (
       <div className="panel p-10 text-center">
-        <p className="text-sm text-slate-400">{error ?? "Loading…"}</p>
+        <p className="text-sm text-negative">{error}</p>
         <Link to="/" className="btn-ghost mt-4">
           Back to companies
         </Link>
@@ -225,8 +255,19 @@ export default function CompanyDetail() {
     );
   }
 
+  const stageLinks: StageLink[] = [
+    { id: "stage-swot", label: "SWOT scoring", done: Boolean(swot) },
+    { id: "stage-matrix", label: "GE-McKinsey matrix", done: Boolean(matrix) },
+    { id: "stage-pricing", label: "Pricing", done: Boolean(pricing) },
+    { id: "stage-report", label: "Executive report", done: Boolean(report) },
+    { id: "stage-porters", label: "Five Forces", done: Boolean(porters) },
+    { id: "stage-sensitivity", label: "Sensitivity", done: Boolean(sensitivity) },
+    { id: "stage-uncertainty", label: "Uncertainty", done: Boolean(uncertainty) },
+    { id: "stage-scenarios", label: "What-if scenarios", done: scenarios.length > 0 },
+  ];
+
   return (
-    <div className="animate-fade-up space-y-10">
+    <div className="animate-fade-up space-y-8">
       <header className="panel overflow-hidden">
         <div className="flex flex-wrap items-start justify-between gap-4 p-5">
           <div className="min-w-0">
@@ -255,6 +296,7 @@ export default function CompanyDetail() {
             <Link to="/portfolios" className="btn-ghost">
               Portfolio
             </Link>
+            {matrix ? <CopyButton value={matrix.calculation_basis} /> : null}
           </div>
         </div>
 
@@ -300,7 +342,10 @@ export default function CompanyDetail() {
         </p>
       )}
 
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_190px]">
+        <div className="min-w-0 space-y-10">
       <StageShell
+        id="stage-swot"
         index={1}
         done={Boolean(swot)}
         title="SWOT scoring"
@@ -319,6 +364,7 @@ export default function CompanyDetail() {
       </StageShell>
 
       <StageShell
+        id="stage-matrix"
         index={2}
         done={Boolean(matrix)}
         title="GE-McKinsey matrix"
@@ -344,6 +390,7 @@ export default function CompanyDetail() {
       </StageShell>
 
       <StageShell
+        id="stage-pricing"
         index={3}
         done={Boolean(pricing)}
         title="Pricing"
@@ -406,6 +453,7 @@ export default function CompanyDetail() {
       </StageShell>
 
       <StageShell
+        id="stage-report"
         index={4}
         done={Boolean(report)}
         title="Executive report"
@@ -431,6 +479,7 @@ export default function CompanyDetail() {
       </StageShell>
 
       <StageShell
+        id="stage-porters"
         index={5}
         done={Boolean(porters)}
         title="Porter's Five Forces"
@@ -453,6 +502,7 @@ export default function CompanyDetail() {
       </StageShell>
 
       <StageShell
+        id="stage-sensitivity"
         index={6}
         done={Boolean(sensitivity)}
         title="Sensitivity"
@@ -469,6 +519,7 @@ export default function CompanyDetail() {
       </StageShell>
 
       <StageShell
+        id="stage-uncertainty"
         index={7}
         done={Boolean(uncertainty)}
         title="Uncertainty"
@@ -487,6 +538,7 @@ export default function CompanyDetail() {
       </StageShell>
 
       <StageShell
+        id="stage-scenarios"
         index={8}
         done={scenarios.length > 0}
         title="What-if scenarios"
@@ -504,6 +556,10 @@ export default function CompanyDetail() {
           <NotRun>Blocked: a scenario is a delta from a baseline placement.</NotRun>
         )}
       </StageShell>
+        </div>
+
+        <StageNav stages={stageLinks} />
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 
 import { api, optional } from "../api/client";
 import type { BenchmarkProvenance } from "../api/types";
@@ -31,6 +31,61 @@ export function useBreadcrumb(label: string | null) {
     setLeaf(label);
     return () => setLeaf(null);
   }, [label, setLeaf]);
+}
+
+const SHORTCUTS: [string, string][] = [
+  ["⌘ K / Ctrl K", "Jump to a company or view"],
+  ["G then C", "Go to companies"],
+  ["G then P", "Go to portfolio"],
+  ["G then N", "New company"],
+  ["?", "This list"],
+  ["Esc", "Close"],
+];
+
+const GO_TO: Record<string, string> = { c: "/", p: "/portfolios", n: "/new" };
+
+/** True when focus is in a field, so a shortcut key does not eat typed text. */
+function isTyping(target: EventTarget | null): boolean {
+  const node = target as HTMLElement | null;
+  if (!node) return false;
+  return (
+    node.isContentEditable ||
+    node.tagName === "INPUT" ||
+    node.tagName === "TEXTAREA" ||
+    node.tagName === "SELECT"
+  );
+}
+
+function ShortcutHelp({ open, onClose }: { open: boolean; onClose: () => void }) {
+  if (!open) return null;
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 px-4 backdrop-blur-sm"
+      role="presentation"
+      onMouseDown={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Keyboard shortcuts"
+        className="panel animate-fade-up w-full max-w-sm overflow-hidden shadow-raised"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-edge px-4 py-3">
+          <h2 className="section-title">Keyboard</h2>
+          <kbd className="chip chip-neutral">esc</kbd>
+        </div>
+        <dl className="divide-y divide-edge/40">
+          {SHORTCUTS.map(([keys, what]) => (
+            <div key={keys} className="flex items-center justify-between gap-4 px-4 py-2">
+              <dt className="text-xs text-slate-300">{what}</dt>
+              <dd className="shrink-0 font-mono text-2xs text-slate-500">{keys}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  );
 }
 
 function isMac() {
@@ -69,19 +124,43 @@ function StatusPill() {
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const [leaf, setLeaf] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const pendingGo = useRef(false);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setPaletteOpen((open) => !open);
+        return;
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target)) return;
+
+      if (event.key === "?") {
+        setHelpOpen((open) => !open);
+      } else if (event.key === "Escape") {
+        setHelpOpen(false);
+      } else if (pendingGo.current) {
+        // Two-key sequence, as in Linear: g then a destination.
+        pendingGo.current = false;
+        const to = GO_TO[event.key.toLowerCase()];
+        if (to) {
+          event.preventDefault();
+          navigate(to);
+        }
+      } else if (event.key.toLowerCase() === "g") {
+        pendingGo.current = true;
+        window.setTimeout(() => {
+          pendingGo.current = false;
+        }, 1200);
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [navigate]);
 
   const section = useMemo(() => {
     const first = location.pathname.split("/")[1] ?? "";
@@ -185,6 +264,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </footer>
 
         <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+        <ShortcutHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
       </div>
     </BreadcrumbContext.Provider>
   );
