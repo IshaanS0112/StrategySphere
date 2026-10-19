@@ -50,7 +50,7 @@ quietly reaching out.
 cd backend
 pip install -r requirements-dev.txt
 cp .env.example .env          # set DATABASE_URL, or use SQLite for a quick look
-pytest                        # 510 tests, no database and no network needed
+pytest                        # 515 tests, no database and no network needed
 
 # V2 owns its schema with Alembic; the app no longer creates tables itself.
 export DATABASE_URL="sqlite:///./local.db"
@@ -76,7 +76,7 @@ cd frontend && npm ci && npm run dev     # proxies /api to :8000
 ### Verifying an install
 
 ```bash
-cd backend && pytest                              # 510 passed
+cd backend && pytest                              # 515 passed
 curl localhost:8000/health                        # {"status":"ok"}
 python backend/scripts/load_case_study.py \
     data/case_studies/premium_saas.json --api http://localhost:8000 --run-all

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 COMPANY = {
     "name": "Testco Ltd",
     "industry": "saas",
@@ -668,10 +670,18 @@ class TestJobsEndpoints:
         assert response.status_code == 503
         assert response.json()["code"] == "NOT_CONFIGURED"
 
-    def test_the_build_request_refuses_a_path_outside_data(self, client):
-        response = client.post(
-            "/benchmarks/build", json={"period": "CY2024", "out": "/etc/passwd"}
-        )
+    @pytest.mark.parametrize(
+        "route,body",
+        [
+            ("/benchmarks/build", {"period": "CY2024"}),
+            ("/validation/panels", {"scoring_period": "CY2020"}),
+        ],
+    )
+    @pytest.mark.parametrize("escape", ["/etc/passwd", "../../../etc/x.json", "tmp/x.json"])
+    def test_a_job_request_refuses_a_path_outside_data(self, client, route, body, escape):
+        # Both endpoints turn `out` into a file this server writes. The panel
+        # build shipped without the containment check the benchmark build had.
+        response = client.post(route, json={**body, "out": escape})
         assert response.status_code == 422
 
     def test_a_queued_job_can_be_cancelled_and_then_not_again(self, client, db_session):

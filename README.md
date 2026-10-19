@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="https://github.com/IshaanS0112/StrategySphere-AI/actions/workflows/ci.yml"><img src="https://github.com/IshaanS0112/StrategySphere-AI/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="backend/tests"><img src="https://img.shields.io/badge/tests-510_passing-brightgreen.svg" alt="510 tests"></a>
+  <a href="backend/tests"><img src="https://img.shields.io/badge/tests-515_passing-brightgreen.svg" alt="515 tests"></a>
   <a href="backend/requirements.txt"><img src="https://img.shields.io/badge/python-3.10--3.12-blue.svg" alt="Python 3.10-3.12"></a>
   <a href="backend/app/main.py"><img src="https://img.shields.io/badge/API-v3.1.0-informational.svg" alt="API v3.1.0"></a>
   <a href="docs/validation_results.md"><img src="https://img.shields.io/badge/backtest-negative_and_published-orange.svg" alt="Backtest negative"></a>
@@ -148,6 +148,8 @@ is the spine.
 
 | | |
 |---|---|
+| [PRD.md](docs/PRD.md) | Product requirements as built: flows, features, non-goals and what this is not allowed to claim |
+| [TRD.md](docs/TRD.md) | Architecture, the 13-table schema, the 45-route API map, security posture, risks |
 | [architecture.md](docs/architecture.md) | What is real vs simulated, every bug the live data found, design deviations |
 | [methodology.md](docs/methodology.md) | Computed vs narrated, measured results, scope, the full API table |
 | [validation_results.md](docs/validation_results.md) | The backtest, in full, including what is wrong with it |

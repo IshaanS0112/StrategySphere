@@ -123,7 +123,7 @@ And the allocation over all three cases, budget 900:
 
 The binding constraint is reported separately from the ranked axis list on purpose. On `contested_retail` every attractiveness axis is unreachable, and on `premium_saas` the constraint is the strength axis — which is not in that list at all. Reading `axes[0]` as "the thing to worry about" gave the opposite of the truth, and was a live bug until an end-to-end run surfaced it.
 
-`pytest`: **510 tests**, no database and no network required — including the EDGAR tests, which run the real client against recorded-shape fixtures with an injected transport.
+`pytest`: **515 tests**, no database and no network required — including the EDGAR tests, which run the real client against recorded-shape fixtures with an injected transport.
 
 ---
 

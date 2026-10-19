@@ -452,6 +452,18 @@ class JobOut(BaseModel):
     duration_seconds: float | None
 
 
+def _contained_in_data(value: str | None) -> str | None:
+    """A path a job request accepts becomes a file this server writes."""
+    if value is None:
+        return None
+    cleaned = value.strip()
+    if cleaned.startswith("/") or ".." in cleaned.split("/"):
+        raise ValueError("out must be a relative path inside data/")
+    if not cleaned.startswith("data/"):
+        raise ValueError("out must live under data/")
+    return cleaned
+
+
 class BenchmarkBuildRequest(BaseModel):
     period: str = Field(default="CY2024", pattern=r"^CY\d{4}$")
     prior_period: str | None = Field(default=None, pattern=r"^CY\d{4}$")
@@ -466,18 +478,7 @@ class BenchmarkBuildRequest(BaseModel):
         default=False, description="Serve from the response cache only; fail on a miss."
     )
 
-    @field_validator("out")
-    @classmethod
-    def _contained(cls, value: str | None) -> str | None:
-        # A path this endpoint accepts becomes a file this server writes.
-        if value is None:
-            return None
-        cleaned = value.strip()
-        if cleaned.startswith("/") or ".." in cleaned.split("/"):
-            raise ValueError("out must be a relative path inside data/")
-        if not cleaned.startswith("data/"):
-            raise ValueError("out must live under data/")
-        return cleaned
+    _check_out = field_validator("out")(_contained_in_data)
 
 
 class PanelBuildRequest(BaseModel):
@@ -485,3 +486,5 @@ class PanelBuildRequest(BaseModel):
     horizon: int = Field(default=3, ge=1, le=10)
     out: str | None = Field(default=None, max_length=300)
     offline: bool = False
+
+    _check_out = field_validator("out")(_contained_in_data)
