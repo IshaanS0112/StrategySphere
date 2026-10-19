@@ -15,6 +15,7 @@ import type {
   ThreePoint,
   UncertaintyAnalysis,
 } from "../api/types";
+import { useBreadcrumb } from "../components/AppShell";
 import AttractivenessMatrix from "../components/AttractivenessMatrix";
 import PortersView from "../components/PortersView";
 import ScenarioPanel from "../components/ScenarioPanel";
@@ -89,6 +90,7 @@ export default function CompanyDetail() {
   const { companyId = "" } = useParams();
 
   const [company, setCompany] = useState<Company | null>(null);
+  useBreadcrumb(company?.name ?? null);
   const [competitors, setCompetitors] = useState<Competitor[]>([]);
   const [swot, setSwot] = useState<SwotAnalysis | null>(null);
   const [matrix, setMatrix] = useState<MarketAttractiveness | null>(null);

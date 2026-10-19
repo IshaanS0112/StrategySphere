@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 
 import { ApiError, api } from "../api/client";
 import type { AllocationRun, Company, Portfolio } from "../api/types";
+import { useBreadcrumb } from "../components/AppShell";
 import PortfolioGrid from "../components/PortfolioGrid";
 
 /** Build a portfolio from scored company-periods, then allocate a budget over it. */
@@ -163,6 +164,7 @@ export default function PortfolioView() {
   const { portfolioId } = useParams();
   const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
   const [active, setActive] = useState<Portfolio | null>(null);
+  useBreadcrumb(active?.name ?? null);
   const [runs, setRuns] = useState<AllocationRun[]>([]);
   const [budgetOverride, setBudgetOverride] = useState("");
   const [busy, setBusy] = useState(false);

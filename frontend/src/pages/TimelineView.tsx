@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 
 import { api } from "../api/client";
 import type { Timeline, TimelinePoint } from "../api/types";
+import { useBreadcrumb } from "../components/AppShell";
 
 /** Quadrant migration across reporting periods. */
 
@@ -90,6 +91,7 @@ function MigrationPlot({ points }: { points: TimelinePoint[] }) {
 export default function TimelineView() {
   const { entityKey = "" } = useParams();
   const [timeline, setTimeline] = useState<Timeline | null>(null);
+  useBreadcrumb(timeline?.entity_key ?? entityKey ?? null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
