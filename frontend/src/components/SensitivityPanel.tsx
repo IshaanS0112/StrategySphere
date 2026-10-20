@@ -3,9 +3,9 @@ import type { AxisSensitivity, Sensitivity } from "../api/types";
 /** A tornado chart, plus the binding constraint called out separately. */
 
 const VERDICT_STYLE: Record<string, string> = {
-  ROBUST: "border-positive/40 text-positive",
-  FRAGILE: "border-caution/40 text-caution",
-  KNIFE_EDGE: "border-negative/40 text-negative",
+  ROBUST: "border-success/40 text-success",
+  FRAGILE: "border-warning/40 text-warning",
+  KNIFE_EDGE: "border-danger/40 text-danger",
 };
 
 const AXIS_LABEL: Record<string, string> = {
@@ -41,13 +41,13 @@ function TornadoRow({ axis, scale }: { axis: AxisSensitivity; scale: number }) {
   return (
     <div className="py-2.5">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-xs text-slate-300">{AXIS_LABEL[axis.axis] ?? axis.axis}</span>
-        <span className="num text-xs text-slate-500">
+        <span className="text-xs text-foreground">{AXIS_LABEL[axis.axis] ?? axis.axis}</span>
+        <span className="num text-xs text-muted">
           now {axis.current_value.toFixed(2)}
           {reachable && (
             <>
               {" → "}
-              <span className="text-accent">{axis.required_value?.toFixed(2)}</span>
+              <span className="text-primary">{axis.required_value?.toFixed(2)}</span>
             </>
           )}
         </span>
@@ -55,10 +55,10 @@ function TornadoRow({ axis, scale }: { axis: AxisSensitivity; scale: number }) {
 
       {/* Centre line: bars grow left for a required decrease, right for an increase. */}
       <div className="relative mt-1.5 h-3">
-        <div className="absolute left-1/2 top-0 h-3 w-px bg-edge" />
+        <div className="absolute left-1/2 top-0 h-3 w-px bg-border" />
         {reachable ? (
           <div
-            className="absolute top-0.5 h-2 rounded-sm bg-accent/70"
+            className="absolute top-0.5 h-2 rounded-sm bg-primary/70"
             style={
               negative
                 ? { right: "50%", width: `${width}%` }
@@ -66,13 +66,13 @@ function TornadoRow({ axis, scale }: { axis: AxisSensitivity; scale: number }) {
             }
           />
         ) : (
-          <span className="absolute left-1/2 top-0 -translate-x-1/2 text-2xs text-slate-600">
+          <span className="absolute left-1/2 top-0 -translate-x-1/2 text-2xs text-muted">
             unreachable
           </span>
         )}
       </div>
 
-      <p className="mt-1 text-2xs leading-relaxed text-slate-500">{axis.note}</p>
+      <p className="mt-1 text-2xs leading-relaxed text-muted">{axis.note}</p>
     </div>
   );
 }
@@ -92,25 +92,25 @@ export default function SensitivityPanel({ result }: { result: Sensitivity }) {
             <span className="label">Robustness of the placement</span>
             <span className={`chip ${VERDICT_STYLE[result.verdict]}`}>{result.verdict}</span>
           </div>
-          <span className="num text-xs text-slate-500">
+          <span className="num text-xs text-muted">
             {result.baseline_quadrant.replace(/_/g, " ")} · A{" "}
             {result.baseline_attractiveness.toFixed(2)} · S{" "}
             {result.baseline_strength.toFixed(2)}
           </span>
         </div>
-        <p className="mt-2 text-xs leading-relaxed text-slate-400">
+        <p className="mt-2 text-xs leading-relaxed text-muted">
           {VERDICT_COPY[result.verdict]}
         </p>
 
         {binding && (
-          <div className="mt-4 rounded-md border border-accent/30 bg-ink/60 p-3">
+          <div className="mt-4 rounded-md border border-primary/30 bg-background/60 p-3">
             <span className="label mb-0.5">Binding constraint</span>
-            <p className="text-sm text-slate-100">
+            <p className="text-sm text-foreground">
               {AXIS_LABEL[binding.axis] ?? binding.axis}
               {binding.required_delta !== null && (
                 <>
                   {" "}
-                  <span className="font-mono text-accent">
+                  <span className="font-mono text-primary">
                     {binding.required_delta > 0 ? "+" : ""}
                     {binding.required_delta.toFixed(2)}
                   </span>{" "}
@@ -118,7 +118,7 @@ export default function SensitivityPanel({ result }: { result: Sensitivity }) {
                 </>
               )}
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">
+            <p className="mt-1 text-xs leading-relaxed text-muted">
               This is the single input the verdict hangs on — not necessarily the top
               of the list below, which ranks the attractiveness axes only.
             </p>
@@ -130,11 +130,11 @@ export default function SensitivityPanel({ result }: { result: Sensitivity }) {
         <h4 className="label">
           Attractiveness axes
         </h4>
-        <p className="mb-2 text-2xs text-slate-600">
+        <p className="mb-2 text-2xs text-muted">
           Minimum move on each 1–5 axis that changes the quadrant. Solved exactly, not
           searched: the score is linear in its axes, so the derivative is the weight.
         </p>
-        <div className="divide-y divide-edge/40">
+        <div className="divide-y divide-border/40">
           {result.axes.map((axis) => (
             <TornadoRow key={axis.axis} axis={axis} scale={scale} />
           ))}
@@ -154,13 +154,13 @@ export default function SensitivityPanel({ result }: { result: Sensitivity }) {
         <summary className="label mb-0 cursor-pointer">
           Method
         </summary>
-        <p className="mt-2 text-xs leading-relaxed text-slate-400">
+        <p className="mt-2 text-xs leading-relaxed text-muted">
           {result.calculation_basis?.method}
         </p>
-        <p className="mt-2 num text-xs text-accent">
+        <p className="mt-2 num text-xs text-primary">
           {result.calculation_basis?.formula}
         </p>
-        <p className="mt-2 text-xs leading-relaxed text-slate-500">
+        <p className="mt-2 text-xs leading-relaxed text-muted">
           {result.calculation_basis?.conjunctive_rule_note}
         </p>
       </details>

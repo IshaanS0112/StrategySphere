@@ -1,9 +1,9 @@
 import type { PricingRecommendation } from "../api/types";
 
 const CONFIDENCE_TONE: Record<string, string> = {
-  HIGH: "border-positive/40 text-positive",
-  MEDIUM: "border-caution/40 text-caution",
-  LOW: "border-negative/40 text-negative",
+  HIGH: "border-success/40 text-success",
+  MEDIUM: "border-warning/40 text-warning",
+  LOW: "border-danger/40 text-danger",
 };
 
 function money(value: number | null | undefined) {
@@ -34,24 +34,24 @@ export default function PricingView({ result }: { result: PricingRecommendation 
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div>
             <span className="label">Recommended price</span>
-            <span className="font-mono text-3xl text-accent">{money(band.optimal)}</span>
+            <span className="font-mono text-3xl text-primary">{money(band.optimal)}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className={`chip ${CONFIDENCE_TONE[confidence] ?? "border-edge text-slate-400"}`}>
+            <span className={`chip ${CONFIDENCE_TONE[confidence] ?? "border-border text-muted"}`}>
               confidence {confidence}
             </span>
-            <span className="chip border-edge text-slate-400">{result.margin_basis} basis</span>
+            <span className="chip border-border text-muted">{result.margin_basis} basis</span>
           </div>
         </div>
 
         <div className="mt-5">
-          <div className="relative h-1.5 rounded-full bg-edge">
+          <div className="relative h-1.5 rounded-full bg-border">
             <div
-              className="absolute top-1/2 h-3 w-3 -translate-y-1/2 rounded-full bg-accent"
+              className="absolute top-1/2 h-3 w-3 -translate-y-1/2 rounded-full bg-primary"
               style={{ left: `calc(${position * 100}% - 6px)` }}
             />
           </div>
-          <div className="mt-1.5 flex justify-between num text-xs text-slate-500">
+          <div className="mt-1.5 flex justify-between num text-xs text-muted">
             <span>{money(band.min)}</span>
             <span>{money(band.max)}</span>
           </div>
@@ -76,9 +76,9 @@ export default function PricingView({ result }: { result: PricingRecommendation 
       </div>
 
       {warnings.length > 0 && (
-        <ul className="panel space-y-2 border-caution/30 p-4">
+        <ul className="panel space-y-2 border-warning/30 p-4">
           {warnings.map((warning, index) => (
-            <li key={index} className="text-xs leading-relaxed text-caution/90">
+            <li key={index} className="text-xs leading-relaxed text-warning/90">
               {warning}
             </li>
           ))}
@@ -89,16 +89,16 @@ export default function PricingView({ result }: { result: PricingRecommendation 
         <summary className="label mb-0 cursor-pointer">
           Derivation
         </summary>
-        <ol className="mt-3 space-y-1.5 num text-xs text-slate-400">
+        <ol className="mt-3 space-y-1.5 num text-xs text-muted">
           {steps.map((step, index) => (
             <li key={index}>
-              <span className="mr-2 text-slate-600">{index + 1}.</span>
+              <span className="mr-2 text-muted">{index + 1}.</span>
               {step}
             </li>
           ))}
         </ol>
         {result.reasoning?.margin_basis_note && (
-          <p className="mt-3 border-t border-edge pt-3 text-xs leading-relaxed text-slate-500">
+          <p className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted">
             {result.reasoning.margin_basis_note}
           </p>
         )}

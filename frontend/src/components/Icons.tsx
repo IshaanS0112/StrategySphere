@@ -2,7 +2,7 @@
 
 type IconProps = { className?: string };
 
-const BASE = "h-[18px] w-[18px]";
+const BASE = "h-4 w-4";
 
 function Svg({ className, children }: IconProps & { children: React.ReactNode }) {
   return (
@@ -88,9 +88,9 @@ export function PulseIcon(props: IconProps) {
 export function LogoMark({ className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className ?? "h-6 w-6"}>
-      <rect x="1" y="1" width="22" height="22" rx="5" className="fill-panel-2 stroke-edge-strong" />
-      <path d="M8.7 2v20M15.3 2v20M2 8.7h20M2 15.3h20" className="stroke-edge-strong" strokeWidth="0.75" />
-      <circle cx="17.5" cy="6.5" r="2.6" className="fill-accent" />
+      <rect x="1" y="1" width="22" height="22" rx="5" className="fill-surface-2 stroke-strong" />
+      <path d="M8.7 2v20M15.3 2v20M2 8.7h20M2 15.3h20" className="stroke-strong" strokeWidth="0.75" />
+      <circle cx="17.5" cy="6.5" r="2.6" className="fill-primary" />
     </svg>
   );
 }

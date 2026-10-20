@@ -32,13 +32,13 @@ function DeltaRow({
   const worse = numeric && (entry.delta as number) < 0;
   return (
     <div className="flex items-baseline justify-between gap-3 py-1">
-      <span className="text-xs text-slate-400">{field.replace(/_/g, " ")}</span>
+      <span className="text-xs text-muted">{field.replace(/_/g, " ")}</span>
       <span className="num text-xs">
-        <span className="text-slate-500">{String(entry.baseline)}</span>
-        <span className="mx-1.5 text-slate-600">→</span>
-        <span className="text-slate-200">{String(entry.scenario)}</span>
+        <span className="text-muted">{String(entry.baseline)}</span>
+        <span className="mx-1.5 text-muted">→</span>
+        <span className="text-foreground">{String(entry.scenario)}</span>
         {numeric && (
-          <span className={`ml-2 ${worse ? "text-negative" : "text-positive"}`}>
+          <span className={`ml-2 ${worse ? "text-danger" : "text-success"}`}>
             {(entry.delta as number) > 0 ? "+" : ""}
             {(entry.delta as number).toFixed(2)}
           </span>
@@ -143,7 +143,7 @@ export default function ScenarioPanel({ scenarios, busy, onCreate, onDelete }: P
               </div>
             ))}
           </div>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-muted">
             Leave blank to keep the baseline value.
           </p>
         </div>
@@ -182,7 +182,7 @@ export default function ScenarioPanel({ scenarios, busy, onCreate, onDelete }: P
       </form>
 
       {scenarios.length === 0 ? (
-        <p className="panel p-5 text-sm text-slate-500">No scenarios run yet.</p>
+        <p className="panel p-5 text-sm text-muted">No scenarios run yet.</p>
       ) : (
         scenarios
           .slice()
@@ -191,17 +191,17 @@ export default function ScenarioPanel({ scenarios, busy, onCreate, onDelete }: P
             <section key={scenario.id} className="panel p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h4 className="text-sm font-medium text-slate-100">{scenario.name}</h4>
+                  <h4 className="text-sm font-medium text-foreground">{scenario.name}</h4>
                   {scenario.description && (
-                    <p className="text-xs text-slate-500">{scenario.description}</p>
+                    <p className="text-xs text-muted">{scenario.description}</p>
                   )}
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   <span
                     className={`chip ${
                       scenario.quadrant_changed
-                        ? "border-caution/50 text-caution"
-                        : "border-edge text-slate-500"
+                        ? "border-warning/50 text-warning"
+                        : "border-border text-muted"
                     }`}
                   >
                     {scenario.quadrant_changed ? "quadrant moved" : "quadrant held"}
@@ -215,27 +215,27 @@ export default function ScenarioPanel({ scenarios, busy, onCreate, onDelete }: P
                 </div>
               </div>
 
-              <p className="mt-2 text-sm text-slate-300">
+              <p className="mt-2 text-sm text-foreground">
                 {scenario.scenario_result?.narrative}
               </p>
 
               {Object.keys(scenario.delta).length > 0 ? (
-                <div className="mt-3 divide-y divide-edge/40 border-t border-edge pt-2">
+                <div className="mt-3 divide-y divide-border/40 border-t border-border pt-2">
                   {Object.entries(scenario.delta).map(([field, entry]) => (
                     <DeltaRow key={field} field={field} entry={entry} />
                   ))}
                 </div>
               ) : (
-                <p className="mt-3 border-t border-edge pt-3 text-xs text-caution/90">
+                <p className="mt-3 border-t border-border pt-3 text-xs text-warning/90">
                   Nothing moved. Only fields that actually changed are listed, so an
                   empty delta means the overrides had no effect on any scored output.
                 </p>
               )}
 
               {(scenario.scenario_result?.warnings ?? []).length > 0 && (
-                <ul className="mt-3 space-y-1 border-t border-edge pt-3">
+                <ul className="mt-3 space-y-1 border-t border-border pt-3">
                   {scenario.scenario_result.warnings.map((w: string, i: number) => (
-                    <li key={i} className="text-xs leading-relaxed text-caution/90">
+                    <li key={i} className="text-xs leading-relaxed text-warning/90">
                       {w}
                     </li>
                   ))}
@@ -243,10 +243,10 @@ export default function ScenarioPanel({ scenarios, busy, onCreate, onDelete }: P
               )}
 
               <details className="mt-3">
-                <summary className="cursor-pointer text-xs text-slate-500">
+                <summary className="cursor-pointer text-xs text-muted">
                   Overrides applied
                 </summary>
-                <pre className="mt-2 overflow-auto rounded bg-ink p-3 num text-2xs text-slate-400">
+                <pre className="mt-2 overflow-auto rounded bg-background p-3 num text-2xs text-muted">
                   {JSON.stringify(scenario.overrides, null, 2)}
                 </pre>
               </details>

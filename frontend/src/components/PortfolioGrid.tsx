@@ -13,11 +13,11 @@ const LOW = 2.5;
 const HIGH = 3.5;
 
 const OUTCOME_FILL: Record<string, string> = {
-  FUNDED: "#34D399",
-  PARTIALLY_FUNDED: "#FBBF24",
-  FLOOR_ONLY: "#FB923C",
-  UNFUNDED: "#FB7185",
-  CONTRIBUTOR: "#60A5FA",
+  FUNDED: "var(--success)",
+  PARTIALLY_FUNDED: "var(--warning)",
+  FLOOR_ONLY: "var(--warning)",
+  UNFUNDED: "var(--danger)",
+  CONTRIBUTOR: "var(--info)",
 };
 
 const OUTCOME_COPY: Record<string, string> = {
@@ -53,7 +53,7 @@ function money(value: number): string {
 }
 
 function Bubble({ entry, maxRevenue }: { entry: AllocationEntry; maxRevenue: number }) {
-  const fill = OUTCOME_FILL[entry.outcome] ?? "#94a3b8";
+  const fill = OUTCOME_FILL[entry.outcome] ?? "var(--muted-foreground)";
   const cx = scaleX(entry.strength);
   const cy = scaleY(entry.attractiveness);
   const r = radiusFor(entry.revenue, maxRevenue);
@@ -84,7 +84,7 @@ function Bubble({ entry, maxRevenue }: { entry: AllocationEntry; maxRevenue: num
         y={above ? cy - r - 4 : cy + r + 11}
         textAnchor={anchor}
         fontSize={9}
-        fill="#94a3b8"
+        fill="var(--muted-foreground)"
       >
         {label}
       </text>
@@ -104,12 +104,12 @@ export default function PortfolioGrid({ run }: { run: AllocationRun }) {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <span className="label">Budget-constrained allocation</span>
-            <p className="num text-sm text-slate-200">
+            <p className="num text-sm text-foreground">
               budget {money(run.budget)}
               {run.harvest_contribution > 0 && (
                 <>
                   {" + "}
-                  <span className="text-[#60a5fa]">
+                  <span className="text-info">
                     {money(run.harvest_contribution)} harvest
                   </span>
                 </>
@@ -118,13 +118,13 @@ export default function PortfolioGrid({ run }: { run: AllocationRun }) {
               {money(pool.pool ?? run.budget + run.harvest_contribution)}
             </p>
           </div>
-          <p className="num text-xs text-slate-500">
+          <p className="num text-xs text-muted">
             floors {money(pool.floors_total ?? 0)} · discretionary{" "}
             {money(pool.discretionary_allocated ?? 0)} · unallocated{" "}
             {money(pool.unallocated ?? 0)}
           </p>
         </div>
-        <p className="mt-3 border-t border-edge/60 pt-2.5 text-2xs leading-relaxed text-slate-600">
+        <p className="mt-3 border-t border-border/60 pt-2.5 text-2xs leading-relaxed text-muted">
           {basis.status}
         </p>
       </div>
@@ -132,7 +132,7 @@ export default function PortfolioGrid({ run }: { run: AllocationRun }) {
       <div className="panel p-4">
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}
-          className="mx-auto block w-full max-w-[560px]"
+          className="mx-auto block w-full max-w-xl"
           role="img"
           aria-label={`Portfolio grid: ${run.allocations.length} business units plotted by competitive strength and market attractiveness, sized by revenue`}
         >
@@ -143,14 +143,16 @@ export default function PortfolioGrid({ run }: { run: AllocationRun }) {
             y={scaleY(LOW)}
             width={scaleX(LOW) - scaleX(MIN)}
             height={scaleY(MIN) - scaleY(LOW)}
-            fill="rgba(251,113,133,0.05)"
+            fill="var(--danger)"
+            fillOpacity={0.06}
           />
           <rect
             x={scaleX(HIGH)}
             y={scaleY(MAX)}
             width={scaleX(MAX) - scaleX(HIGH)}
             height={scaleY(HIGH) - scaleY(MAX)}
-            fill="rgba(52,211,153,0.06)"
+            fill="var(--success)"
+            fillOpacity={0.06}
           />
           <rect
             x={PAD}
@@ -158,7 +160,7 @@ export default function PortfolioGrid({ run }: { run: AllocationRun }) {
             width={SIZE - 2 * PAD}
             height={SIZE - 2 * PAD}
             fill="none"
-            stroke="#1D2536"
+            stroke="var(--border)"
           />
           {[LOW, HIGH].map((value) => (
             <g key={value}>
@@ -167,7 +169,7 @@ export default function PortfolioGrid({ run }: { run: AllocationRun }) {
                 y1={PAD}
                 x2={scaleX(value)}
                 y2={SIZE - PAD}
-                stroke="#334155"
+                stroke="var(--border-strong)"
                 strokeDasharray="2 4"
               />
               <line
@@ -175,7 +177,7 @@ export default function PortfolioGrid({ run }: { run: AllocationRun }) {
                 y1={scaleY(value)}
                 x2={SIZE - PAD}
                 y2={scaleY(value)}
-                stroke="#334155"
+                stroke="var(--border-strong)"
                 strokeDasharray="2 4"
               />
             </g>
@@ -187,7 +189,7 @@ export default function PortfolioGrid({ run }: { run: AllocationRun }) {
                 y={SIZE - PAD + 16}
                 textAnchor="middle"
                 fontSize={9}
-                fill="#475569"
+                fill="var(--text-subtle)"
                 fontFamily="JetBrains Mono, monospace"
               >
                 {value}
@@ -197,14 +199,14 @@ export default function PortfolioGrid({ run }: { run: AllocationRun }) {
                 y={scaleY(value) + 3}
                 textAnchor="end"
                 fontSize={9}
-                fill="#475569"
+                fill="var(--text-subtle)"
                 fontFamily="JetBrains Mono, monospace"
               >
                 {value}
               </text>
             </g>
           ))}
-          <text x={SIZE / 2} y={SIZE - 8} textAnchor="middle" fontSize={9.5} fill="#94A3B8">
+          <text x={SIZE / 2} y={SIZE - 8} textAnchor="middle" fontSize={9.5} fill="var(--muted-foreground)">
             Competitive strength →
           </text>
           <text
@@ -213,7 +215,7 @@ export default function PortfolioGrid({ run }: { run: AllocationRun }) {
             transform="rotate(-90)"
             textAnchor="middle"
             fontSize={9.5}
-            fill="#94A3B8"
+            fill="var(--muted-foreground)"
           >
             Market attractiveness →
           </text>
@@ -222,7 +224,7 @@ export default function PortfolioGrid({ run }: { run: AllocationRun }) {
           ))}
         </svg>
 
-        <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1.5 border-t border-edge/50 pt-3 text-2xs text-slate-500">
+        <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1.5 border-t border-border/50 pt-3 text-2xs text-muted">
           {Object.entries(OUTCOME_FILL).map(([outcome, colour]) => (
             <span key={outcome} className="inline-flex items-center gap-1.5">
               <span
@@ -233,7 +235,7 @@ export default function PortfolioGrid({ run }: { run: AllocationRun }) {
             </span>
           ))}
         </div>
-        <p className="mt-2 text-center text-2xs text-slate-600">
+        <p className="mt-2 text-center text-2xs text-muted">
           Bubble area is proportional to revenue.
           {noRevenue > 0 &&
             ` ${noRevenue} unit(s) reported no revenue and are drawn at the minimum size.`}
@@ -241,16 +243,16 @@ export default function PortfolioGrid({ run }: { run: AllocationRun }) {
       </div>
 
       {run.marginal_unit && (
-        <div className="panel border-caution/40 bg-caution/[0.04] p-4">
-          <span className="label text-caution">The marginal unit</span>
-          <p className="text-sm font-medium text-slate-100">
+        <div className="panel border-warning/40 bg-warning/[0.04] p-4">
+          <span className="label text-warning">The marginal unit</span>
+          <p className="text-sm font-medium text-foreground">
             {run.marginal_unit.name}{" "}
-            <span className="num text-xs font-normal text-slate-400">
+            <span className="num text-xs font-normal text-muted">
               rank {run.marginal_unit.rank} · short by{" "}
               {money(Number(run.marginal_unit.shortfall ?? 0))}
             </span>
           </p>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+          <p className="mt-1.5 text-xs leading-relaxed text-muted">
             {run.marginal_unit.note}
           </p>
         </div>
@@ -274,38 +276,38 @@ export default function PortfolioGrid({ run }: { run: AllocationRun }) {
           <tbody>
             {run.allocations.map((entry) => (
               <tr key={entry.entity_key} className="align-top">
-                <td className="num pr-3 text-slate-600">{entry.rank}</td>
+                <td className="num pr-3 text-muted">{entry.rank}</td>
                 <td className="pr-3">
-                  <span className="text-slate-200">{entry.name}</span>
-                  <span className="ml-1.5 text-2xs text-slate-600">
+                  <span className="text-foreground">{entry.name}</span>
+                  <span className="ml-1.5 text-2xs text-muted">
                     {entry.quadrant.replace(/_/g, " ")}
                   </span>
                 </td>
-                <td className="num pr-3 text-right text-slate-400">
+                <td className="num pr-3 text-right text-muted">
                   {entry.attractiveness.toFixed(2)} × {entry.strength.toFixed(2)}
                 </td>
-                <td className="num pr-3 text-right text-slate-400">
+                <td className="num pr-3 text-right text-muted">
                   {entry.entropy_bits === null ? (
-                    <span className="text-slate-600" title="no uncertainty run; not discounted">
+                    <span className="text-muted" title="no uncertainty run; not discounted">
                       —
                     </span>
                   ) : (
                     entry.entropy_discount.toFixed(3)
                   )}
                 </td>
-                <td className="num pr-3 text-right font-semibold text-accent">
+                <td className="num pr-3 text-right font-semibold text-primary">
                   {entry.priority_score.toFixed(2)}
                 </td>
-                <td className="num pr-3 text-right text-slate-400">
+                <td className="num pr-3 text-right text-muted">
                   {money(entry.capital_requested)}
                   {entry.capital_floor > 0 && (
-                    <span className="text-slate-600"> ({money(entry.capital_floor)} floor)</span>
+                    <span className="text-muted"> ({money(entry.capital_floor)} floor)</span>
                   )}
                 </td>
-                <td className="num pr-3 text-right text-slate-200">
+                <td className="num pr-3 text-right text-foreground">
                   {money(entry.allocated)}
                   {entry.contributed > 0 && (
-                    <span className="text-[#60a5fa]"> −{money(entry.contributed)}</span>
+                    <span className="text-info"> −{money(entry.contributed)}</span>
                   )}
                 </td>
                 <td>
@@ -331,16 +333,16 @@ export default function PortfolioGrid({ run }: { run: AllocationRun }) {
         <summary className="label mb-0 cursor-pointer">
           The allocation rule, and whose it is
         </summary>
-        <p className="mt-2 text-xs leading-relaxed text-slate-400">{basis.framework_note}</p>
-        <p className="mt-2 num text-2xs text-accent">{basis.priority_formula}</p>
-        <ol className="mt-2 list-decimal space-y-1 pl-4 text-xs leading-relaxed text-slate-500">
+        <p className="mt-2 text-xs leading-relaxed text-muted">{basis.framework_note}</p>
+        <p className="mt-2 num text-2xs text-primary">{basis.priority_formula}</p>
+        <ol className="mt-2 list-decimal space-y-1 pl-4 text-xs leading-relaxed text-muted">
           {(basis.allocation_order ?? []).map((step: string) => (
             <li key={step}>{step.replace(/^\d\.\s*/, "")}</li>
           ))}
         </ol>
-        <p className="mt-2 text-xs leading-relaxed text-slate-500">{basis.greedy_note}</p>
+        <p className="mt-2 text-xs leading-relaxed text-muted">{basis.greedy_note}</p>
         {(basis.warnings ?? []).map((warning: string) => (
-          <p key={warning} className="mt-2 text-xs leading-relaxed text-caution">
+          <p key={warning} className="mt-2 text-xs leading-relaxed text-warning">
             {warning}
           </p>
         ))}

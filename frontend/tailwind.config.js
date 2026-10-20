@@ -1,67 +1,75 @@
 /** @type {import('tailwindcss').Config} */
+
+// Paper theme. Token values live as CSS variables in index.css; this file only
+// gives them Tailwind names. See docs/DESIGN.md.
+// Channel form so Tailwind can inject an alpha: bg-primary/10 etc.
+const token = (name) => `rgb(var(--${name}-rgb) / <alpha-value>)`;
+
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        // Three background tiers instead of two. V2 had a page colour and a
-        // panel colour, so a panel inside a panel was invisible - and this UI
-        // nests constantly (a chart inside a stage inside a page).
-        ink: "#070A12",
-        "ink-soft": "#0B0F1A",
-        panel: "#0E1320",
-        "panel-2": "#141B2B",
-        "panel-3": "#1A2334",
+        background: token("background"),
+        foreground: token("foreground"),
+        card: token("card"),
+        "surface-2": token("surface-2"),
+        border: token("border"),
+        strong: token("border-strong"),
+        muted: token("muted-foreground"),
+        subtle: token("text-subtle"),
 
-        edge: "#1D2536",
-        "edge-strong": "#2C3A52",
+        primary: token("primary"),
+        "primary-fg": token("primary-foreground"),
+        "brand-tint": "var(--brand-tint)",
 
-        accent: "#F0B429",
-        "accent-bright": "#FFCF5C",
-        "accent-dim": "#8A6A1C",
+        success: token("success"),
+        warning: token("warning"),
+        danger: token("danger"),
+        info: token("info"),
 
-        // Data colours. Deliberately distinguishable in the three common
-        // colour-vision deficiencies as well as by position in every chart
-        // that uses them - nothing here is encoded by colour alone.
-        positive: "#34D399",
-        negative: "#FB7185",
-        caution: "#FBBF24",
-        info: "#60A5FA",
-        violet: "#A78BFA",
+        // Highlight mode: chart-1 carries the point, 2 and 3 are context.
+        "chart-1": token("chart-1"),
+        "chart-2": token("chart-2"),
+        "chart-3": token("chart-3"),
       },
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui", "-apple-system", "sans-serif"],
-        mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        sans: ["Geist", "ui-sans-serif", "system-ui", "-apple-system", "sans-serif"],
+        display: ["Instrument Serif", "Georgia", "Times New Roman", "serif"],
+        mono: ["Geist Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       fontSize: {
-        // An explicit scale, so "slightly smaller" stops being a judgement call.
-        "2xs": ["0.6875rem", { lineHeight: "1rem" }],   // 11px
-        xs: ["0.75rem", { lineHeight: "1.125rem" }],    // 12px
-        sm: ["0.8125rem", { lineHeight: "1.25rem" }],   // 13px
-        base: ["0.9375rem", { lineHeight: "1.5rem" }],  // 15px
-        lg: ["1.0625rem", { lineHeight: "1.5rem" }],
-        xl: ["1.3125rem", { lineHeight: "1.75rem" }],
-        "2xl": ["1.625rem", { lineHeight: "2rem" }],
-        "3xl": ["2rem", { lineHeight: "2.25rem" }],
+        // The house scale, in px. Dense app UI: body 14, table 13, labels 12.
+        "2xs": ["11px", { lineHeight: "16px" }],
+        xs: ["12px", { lineHeight: "18px" }],
+        sm: ["13px", { lineHeight: "20px" }],
+        base: ["14px", { lineHeight: "21px" }],
+        lg: ["16px", { lineHeight: "24px" }],
+        xl: ["18px", { lineHeight: "26px" }],
+        "2xl": ["20px", { lineHeight: "28px" }],
+        "3xl": ["24px", { lineHeight: "29px" }],
+        "4xl": ["30px", { lineHeight: "33px" }],
+        "5xl": ["36px", { lineHeight: "38px" }],
+        "6xl": ["48px", { lineHeight: "48px" }],
       },
       letterSpacing: {
-        label: "0.12em",
+        label: "0.08em",
+        display: "-0.02em",
       },
       borderRadius: {
-        xl: "0.75rem",
-        "2xl": "1rem",
+        // Editorial means sharp: 2px controls, 4px cards.
+        DEFAULT: "2px",
+        md: "2px",
+        lg: "4px",
+        xl: "4px",
       },
       boxShadow: {
-        // One elevation scale, used consistently. Random shadow values are the
-        // fastest way to make a dark UI look muddy.
-        panel: "0 1px 2px rgba(0,0,0,0.6), 0 8px 24px -12px rgba(0,0,0,0.8)",
-        raised: "0 2px 6px rgba(0,0,0,0.5), 0 16px 40px -16px rgba(0,0,0,0.9)",
-        glow: "0 0 0 1px rgba(240,180,41,0.25), 0 0 24px -4px rgba(240,180,41,0.35)",
+        // Paper uses elevation only on things that float above the page.
+        popover: "0 8px 24px rgba(21, 23, 26, 0.08)",
       },
-      backgroundImage: {
-        "panel-sheen":
-          "linear-gradient(180deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0) 40%)",
-        "accent-fill": "linear-gradient(180deg, #FFCF5C 0%, #F0B429 100%)",
+      transitionTimingFunction: {
+        "out-quint": "cubic-bezier(0.2, 0, 0, 1)",
+        "in-quint": "cubic-bezier(0.4, 0, 1, 1)",
       },
       keyframes: {
         "fade-up": {
@@ -70,7 +78,7 @@ export default {
         },
       },
       animation: {
-        "fade-up": "fade-up 220ms cubic-bezier(0.16, 1, 0.3, 1) both",
+        "fade-up": "fade-up 180ms cubic-bezier(0.2, 0, 0, 1) both",
       },
     },
   },

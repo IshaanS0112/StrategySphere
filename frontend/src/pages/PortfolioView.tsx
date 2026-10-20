@@ -75,8 +75,8 @@ function Builder({ onCreated }: { onCreated: (portfolio: Portfolio) => void }) {
 
   return (
     <div className="panel p-5">
-      <h2 className="text-sm font-semibold text-slate-100">New portfolio</h2>
-      <p className="mt-1 text-xs leading-relaxed text-slate-500">
+      <h2 className="text-sm font-semibold text-foreground">New portfolio</h2>
+      <p className="mt-1 text-xs leading-relaxed text-muted">
         GE-McKinsey was built by McKinsey for General Electric to allocate capital
         across business units. Two or more units, because a portfolio of one is the
         single-company view every other page already gives you.
@@ -90,16 +90,16 @@ function Builder({ onCreated }: { onCreated: (portfolio: Portfolio) => void }) {
           onChange={(e) => setName(e.target.value)}
         />
         <input
-          className="field max-w-[10rem]"
+          className="field max-w-40"
           placeholder="Budget"
           value={budget}
           onChange={(e) => setBudget(e.target.value)}
         />
       </div>
 
-      <div className="mt-4 max-h-80 overflow-y-auto rounded-md border border-edge">
+      <div className="mt-4 max-h-80 overflow-y-auto rounded-md border border-border">
         <table className="w-full text-left text-xs">
-          <thead className="sticky top-0 bg-panel text-slate-500">
+          <thead className="sticky top-0 bg-card text-muted">
             <tr>
               <th className="p-2 font-normal">Unit</th>
               <th className="p-2 font-normal">Revenue</th>
@@ -107,7 +107,7 @@ function Builder({ onCreated }: { onCreated: (portfolio: Portfolio) => void }) {
               <th className="p-2 font-normal">Floor</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-edge/40">
+          <tbody className="divide-y divide-border/40">
             {companies.map((company) => {
               const draft = drafts[company.id];
               return (
@@ -119,9 +119,9 @@ function Builder({ onCreated }: { onCreated: (portfolio: Portfolio) => void }) {
                         checked={Boolean(draft)}
                         onChange={() => toggle(company)}
                       />
-                      <span className="text-slate-200">{company.name}</span>
+                      <span className="text-foreground">{company.name}</span>
                       {company.period_label && (
-                        <span className="text-2xs text-slate-600">
+                        <span className="text-2xs text-muted">
                           {company.period_label}
                         </span>
                       )}
@@ -144,7 +144,7 @@ function Builder({ onCreated }: { onCreated: (portfolio: Portfolio) => void }) {
         </table>
       </div>
 
-      {error && <p className="mt-3 text-xs text-negative">{error}</p>}
+      {error && <p className="mt-3 text-xs text-danger">{error}</p>}
 
       <button
         className="btn-primary mt-4"
@@ -154,7 +154,7 @@ function Builder({ onCreated }: { onCreated: (portfolio: Portfolio) => void }) {
         {busy ? "Creating…" : `Create portfolio (${selected} units)`}
       </button>
       {selected === 1 && (
-        <span className="ml-2 text-2xs text-slate-600">Select at least two units.</span>
+        <span className="ml-2 text-2xs text-muted">Select at least two units.</span>
       )}
     </div>
   );
@@ -206,8 +206,8 @@ export default function PortfolioView() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-slate-100">Portfolio allocation</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="text-lg font-semibold text-foreground">Portfolio allocation</h1>
+          <p className="text-xs text-muted">
             N business units on one grid, competing for one budget.
           </p>
         </div>
@@ -244,20 +244,20 @@ export default function PortfolioView() {
           <button className="btn-primary" disabled={busy || !active} onClick={() => void allocate()}>
             {busy ? "Allocating…" : "Allocate"}
           </button>
-          <span className="text-2xs text-slate-600">
+          <span className="text-2xs text-muted">
             {runs.length === 1 ? "1 stored run" : `${runs.length} stored runs`}. A blank
             budget uses the portfolio&rsquo;s own.
           </span>
         </div>
       )}
 
-      {error && <p className="panel border-negative/40 p-3 text-xs text-negative">{error}</p>}
+      {error && <p className="panel border-danger/40 p-3 text-xs text-danger">{error}</p>}
 
       {latest ? (
         <PortfolioGrid run={latest} />
       ) : (
         active && (
-          <p className="panel p-5 text-sm text-slate-500">
+          <p className="panel p-5 text-sm text-muted">
             No allocation run yet. Every member needs a market attractiveness result
             first — an unscored unit has no position to rank.
           </p>

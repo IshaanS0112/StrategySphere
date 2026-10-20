@@ -17,20 +17,20 @@ function ProvenanceStrip({ provenance }: { provenance: BenchmarkProvenance | nul
 
   return (
     <section className="panel overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-edge/70 px-5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/70 px-5 py-3">
         <div className="flex items-center gap-2.5">
           <span className={`chip ${real ? "chip-positive" : "chip-caution"}`}>
             {real ? "Sourced" : "Placeholder"}
           </span>
-          <span className="text-sm font-medium text-slate-100">
+          <span className="text-sm font-medium text-foreground">
             {real ? "Benchmarks from SEC XBRL filings" : "Benchmarks are illustrative bands"}
           </span>
         </div>
-        <code className="text-2xs text-slate-600">GET /benchmarks/provenance</code>
+        <code className="text-2xs text-muted">GET /benchmarks/provenance</code>
       </div>
 
       {real && detail ? (
-        <dl className="grid grid-cols-2 divide-x divide-edge/50 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 divide-x divide-border/50 sm:grid-cols-4">
           {[
             ["Period", String(detail.period ?? "—")],
             ["Filers considered", Number(detail.companies_considered ?? 0).toLocaleString()],
@@ -39,12 +39,12 @@ function ProvenanceStrip({ provenance }: { provenance: BenchmarkProvenance | nul
           ].map(([label, value]) => (
             <div key={label} className="px-5 py-3">
               <dt className="label mb-1">{label}</dt>
-              <dd className="num text-sm font-semibold text-slate-100">{value}</dd>
+              <dd className="num text-sm font-semibold text-foreground">{value}</dd>
             </div>
           ))}
         </dl>
       ) : (
-        <p className="px-5 py-3 text-xs leading-relaxed text-slate-500">
+        <p className="px-5 py-3 text-xs leading-relaxed text-muted">
           {provenance.provenance}
         </p>
       )}
@@ -104,20 +104,21 @@ export default function Dashboard() {
   return (
     <div className="animate-fade-up space-y-7">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-50">
-          Executive decision intelligence
+        {/* Serif headline with one italic word: the Paper signature. */}
+        <h1 className="display text-5xl text-foreground">
+          Every figure here is <em>computed</em>, not asserted
         </h1>
-        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-400">
-          A SWOT grid computed from benchmarks, a GE-McKinsey placement with its
-          uncertainty, and a portfolio allocation you can audit line by line. The model
-          narrates; it does not decide.
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">
+          A SWOT grid scored against SEC-filing sector medians, a GE-McKinsey placement
+          with its uncertainty, and a portfolio allocation you can audit line by line.
+          The model narrates; it does not decide.
         </p>
       </div>
 
       <ProvenanceStrip provenance={provenance} />
 
       {error && (
-        <p className="panel border-negative/40 bg-negative/5 p-3 text-xs text-negative">
+        <p className="panel border-danger/40 bg-danger/5 p-3 text-xs text-danger">
           {error}
         </p>
       )}
@@ -125,7 +126,7 @@ export default function Dashboard() {
       <section>
         <div className="mb-3 flex items-baseline justify-between gap-4">
           <h2 className="section-title">Load an illustrative case</h2>
-          <p className="text-2xs text-slate-600">composites, not real companies</p>
+          <p className="text-2xs text-muted">composites, not real companies</p>
         </div>
         <div className="grid gap-3 md:grid-cols-3">
           {CASE_STUDIES.map((study) => (
@@ -136,19 +137,19 @@ export default function Dashboard() {
               className="panel card-interactive group p-4 text-left disabled:opacity-40"
             >
               <span className="flex items-start justify-between gap-2">
-                <span className="text-sm font-semibold text-slate-100">{study.label}</span>
+                <span className="text-sm font-semibold text-foreground">{study.label}</span>
                 <span
                   aria-hidden="true"
-                  className="text-slate-700 transition-colors duration-200 group-hover:text-accent"
+                  className="text-subtle transition-colors duration-200 group-hover:text-primary"
                 >
                   →
                 </span>
               </span>
-              <span className="mt-1.5 block text-xs leading-relaxed text-slate-500">
+              <span className="mt-1.5 block text-xs leading-relaxed text-muted">
                 {study.summary}
               </span>
               {seeding === study.key && (
-                <span className="mt-2 block text-2xs font-semibold uppercase tracking-label text-accent">
+                <span className="mt-2 block text-2xs font-semibold uppercase tracking-label text-primary">
                   Loading…
                 </span>
               )}
@@ -161,7 +162,7 @@ export default function Dashboard() {
         <div className="mb-3 flex items-center justify-between gap-4">
           <h2 className="section-title">
             Companies
-            <span className="num ml-2 text-xs font-normal text-slate-600">
+            <span className="num ml-2 text-xs font-normal text-muted">
               {companies.length}
             </span>
           </h2>
@@ -179,34 +180,34 @@ export default function Dashboard() {
 
         {companies.length === 0 ? (
           <div className="panel p-10 text-center">
-            <p className="text-sm text-slate-300">Nothing analysed yet.</p>
-            <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-500">
+            <p className="text-sm text-foreground">Nothing analysed yet.</p>
+            <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-muted">
               Load one of the cases above to exercise the whole pipeline in a click, or
               enter a company from a filing by hand.
             </p>
           </div>
         ) : (
-          <ul className="panel divide-y divide-edge/60 overflow-hidden">
+          <ul className="panel divide-y divide-border/60 overflow-hidden">
             {companies.map((company) => (
               <li
                 key={company.id}
-                className="group flex items-center gap-4 px-4 py-3 transition-colors duration-150 hover:bg-panel-2/70"
+                className="group flex items-center gap-4 px-4 py-3 transition-colors duration-150 hover:bg-surface-2/70"
               >
                 <Link to={`/companies/${company.id}`} className="min-w-0 flex-1 rounded-md">
                   <span className="flex items-center gap-2">
-                    <span className="truncate text-sm font-medium text-slate-100 transition-colors group-hover:text-accent">
+                    <span className="truncate text-sm font-medium text-foreground transition-colors group-hover:text-primary">
                       {company.name}
                     </span>
                     {company.industry && (
                       <span className="chip chip-neutral shrink-0">{company.industry}</span>
                     )}
                     {company.period_label && (
-                      <span className="num shrink-0 text-2xs text-slate-600">
+                      <span className="num shrink-0 text-2xs text-muted">
                         {company.period_label}
                       </span>
                     )}
                   </span>
-                  <span className="mt-0.5 block truncate text-xs text-slate-600">
+                  <span className="mt-0.5 block truncate text-xs text-muted">
                     {company.data_source}
                   </span>
                 </Link>
@@ -227,19 +228,19 @@ export default function Dashboard() {
         <details className="panel group px-5 py-4">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4">
             <span className="section-title">Methodology in force</span>
-            <span className="text-2xs text-slate-600 transition-transform duration-200 group-open:rotate-90">
+            <span className="text-2xs text-muted transition-transform duration-200 group-open:rotate-90">
               ▸
             </span>
           </summary>
           <ul className="mt-4 grid gap-1.5 sm:grid-cols-2">
             {methodology.frameworks.map((framework) => (
-              <li key={framework} className="flex gap-2 text-xs text-slate-400">
-                <span className="text-accent/60">—</span>
+              <li key={framework} className="flex gap-2 text-xs text-muted">
+                <span className="text-primary/60">—</span>
                 {framework}
               </li>
             ))}
           </ul>
-          <p className="mt-4 border-t border-edge/60 pt-3 text-xs leading-relaxed text-slate-500">
+          <p className="mt-4 border-t border-border/60 pt-3 text-xs leading-relaxed text-muted">
             {methodology.llm_role}
           </p>
         </details>

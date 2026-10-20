@@ -94,7 +94,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-ink/70 px-4 pt-[12vh] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-foreground/40 px-4 pt-[12vh]" /* lint-ok: optical third */
       role="presentation"
       onMouseDown={onClose}
     >
@@ -102,11 +102,11 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"
-        className="panel w-full max-w-xl overflow-hidden shadow-raised animate-fade-up"
+        className="panel w-full max-w-xl overflow-hidden shadow-popover animate-fade-up"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b border-edge px-4">
-          <SearchIcon className="h-4 w-4 shrink-0 text-slate-500" />
+        <div className="flex items-center gap-3 border-b border-border px-4">
+          <SearchIcon className="h-4 w-4 shrink-0 text-muted" />
           <input
             ref={inputRef}
             value={query}
@@ -116,14 +116,14 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
             }}
             onKeyDown={onKeyDown}
             placeholder="Jump to a company or a view"
-            className="h-12 w-full bg-transparent text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none"
+            className="h-12 w-full bg-transparent text-sm text-foreground placeholder:text-muted focus:outline-none"
           />
           <kbd className="chip chip-neutral shrink-0">esc</kbd>
         </div>
 
         <ul className="max-h-80 overflow-y-auto py-1.5">
           {items.length === 0 ? (
-            <li className="px-4 py-6 text-center text-xs text-slate-500">No match.</li>
+            <li className="px-4 py-6 text-center text-xs text-muted">No match.</li>
           ) : (
             items.map((item, index) => {
               const header = item.group !== lastGroup ? item.group : null;
@@ -137,12 +137,12 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
                     onClick={() => go(item)}
                     className={[
                       "flex w-full items-center gap-3 px-4 py-2 text-left text-xs transition-colors",
-                      index === cursor ? "bg-panel-3 text-slate-50" : "text-slate-300",
+                      index === cursor ? "bg-surface-2 text-foreground" : "text-foreground",
                     ].join(" ")}
                   >
-                    <span className={index === cursor ? "text-accent" : "text-slate-500"}>{item.icon}</span>
+                    <span className={index === cursor ? "text-primary" : "text-muted"}>{item.icon}</span>
                     <span className="min-w-0 flex-1 truncate font-medium">{item.label}</span>
-                    {item.hint ? <span className="shrink-0 text-2xs text-slate-600">{item.hint}</span> : null}
+                    {item.hint ? <span className="shrink-0 text-2xs text-muted">{item.hint}</span> : null}
                   </button>
                 </li>
               );

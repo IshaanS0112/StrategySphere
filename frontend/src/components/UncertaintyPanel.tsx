@@ -15,6 +15,12 @@ const STABILITY_STYLE: Record<string, string> = {
   CONTESTED: "chip-negative",
 };
 
+const BAND_FILL: Record<string, string> = {
+  DECISIVE: "bg-success",
+  LEANING: "bg-warning",
+  CONTESTED: "bg-danger",
+};
+
 const STABILITY_COPY: Record<string, string> = {
   DECISIVE: "Nearly every draw lands in the same quadrant. The verdict survives the stated uncertainty.",
   LEANING: "A clear modal quadrant, with real mass on a runner-up. Quote the verdict with the probability attached.",
@@ -22,9 +28,9 @@ const STABILITY_COPY: Record<string, string> = {
 };
 
 const QUADRANT_TONE: Record<string, string> = {
-  INVEST_GROW: "bg-positive",
-  SELECTIVE_INVEST: "bg-caution",
-  HARVEST_DIVEST: "bg-negative",
+  INVEST_GROW: "bg-success",
+  SELECTIVE_INVEST: "bg-warning",
+  HARVEST_DIVEST: "bg-danger",
 };
 
 const INPUT_LABEL: Record<string, string> = {
@@ -39,14 +45,14 @@ function ProbabilityBar({ quadrant, value }: { quadrant: string; value: number }
   return (
     <div className="py-1.5">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-xs text-slate-300">{quadrant.replace(/_/g, " ")}</span>
-        <span className="num text-xs font-semibold text-slate-200">
+        <span className="text-xs text-foreground">{quadrant.replace(/_/g, " ")}</span>
+        <span className="num text-xs font-semibold text-foreground">
           {(value * 100).toFixed(1)}%
         </span>
       </div>
       <div className="meter mt-1.5">
         <div
-          className={`meter-fill ${QUADRANT_TONE[quadrant] ?? "bg-slate-600"}`}
+          className={`meter-fill ${QUADRANT_TONE[quadrant] ?? "bg-muted"}`}
           style={{ width: `${Math.max(value * 100, value > 0 ? 1.5 : 0)}%` }}
         />
       </div>
@@ -63,25 +69,25 @@ function Interval({ label, interval }: { label: string; interval: number[] }) {
   return (
     <div className="py-2">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-xs text-slate-300">{label}</span>
-        <span className="num text-xs font-semibold text-slate-200">
+        <span className="text-xs text-foreground">{label}</span>
+        <span className="num text-xs font-semibold text-foreground">
           {low.toFixed(2)} – {high.toFixed(2)}
         </span>
       </div>
       <div className="relative mt-2 h-3">
-        <div className="absolute top-1 h-1 w-full rounded-full bg-ink ring-1 ring-inset ring-edge/70" />
+        <div className="absolute top-1 h-1 w-full rounded-full bg-background ring-1 ring-inset ring-border/70" />
         <div
-          className="absolute top-1 h-1 rounded-full bg-accent"
+          className="absolute top-1 h-1 rounded-full bg-primary"
           style={{ left: `${left}%`, width: `${width}%` }}
         />
         {/* End caps, so a very narrow interval is still visible as a range. */}
-        <div className="absolute top-0 h-3 w-px bg-accent/70" style={{ left: `${left}%` }} />
+        <div className="absolute top-0 h-3 w-px bg-primary/70" style={{ left: `${left}%` }} />
         <div
-          className="absolute top-0 h-3 w-px bg-accent/70"
+          className="absolute top-0 h-3 w-px bg-primary/70"
           style={{ left: `calc(${left + width}% - 1px)` }}
         />
       </div>
-      <div className="mt-1 flex justify-between text-2xs text-slate-700">
+      <div className="mt-1 flex justify-between text-2xs text-subtle">
         <span>1</span>
         <span>5</span>
       </div>
@@ -120,7 +126,7 @@ export default function UncertaintyPanel({ result, busy, onRun }: UncertaintyPan
       <div className="panel p-4">
         <span className="label">State a range for an input</span>
         <div className="flex flex-wrap items-end gap-2">
-          <select className="field max-w-[15rem]" value={key} onChange={(e) => setKey(e.target.value)}>
+          <select className="field max-w-60" value={key} onChange={(e) => setKey(e.target.value)}>
             {Object.entries(INPUT_LABEL).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -138,15 +144,15 @@ export default function UncertaintyPanel({ result, busy, onRun }: UncertaintyPan
         {Object.keys(staged).length > 0 && (
           <ul className="mt-3 space-y-1">
             {Object.entries(staged).map(([name, range]) => (
-              <li key={name} className="flex items-center justify-between text-xs text-slate-400">
+              <li key={name} className="flex items-center justify-between text-xs text-muted">
                 <span>
                   {INPUT_LABEL[name] ?? name}{" "}
-                  <span className="font-mono text-slate-300">
+                  <span className="font-mono text-foreground">
                     {range.low} / {range.mode} / {range.high}
                   </span>
                 </span>
                 <button
-                  className="text-2xs text-slate-600 hover:text-negative"
+                  className="text-2xs text-muted hover:text-danger"
                   onClick={() => setStaged((prev) => {
                     const next = { ...prev };
                     delete next[name];
@@ -168,7 +174,7 @@ export default function UncertaintyPanel({ result, busy, onRun }: UncertaintyPan
           >
             {busy ? "Sampling…" : "Run Monte Carlo"}
           </button>
-          <span className="text-2xs text-slate-600">
+          <span className="text-2xs text-muted">
             Inputs you do not state are held fixed, so the spread is a lower bound on
             the real uncertainty.
           </span>
@@ -176,17 +182,17 @@ export default function UncertaintyPanel({ result, busy, onRun }: UncertaintyPan
       </div>
 
       {!result ? (
-        <p className="panel p-5 text-sm text-slate-500">Not run yet.</p>
+        <p className="panel p-5 text-sm text-muted">Not run yet.</p>
       ) : (
         <>
           <div className="panel p-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <span className="label">Point verdict</span>
-                <p className="text-xl font-semibold tracking-tight text-slate-50">
+                <p className="text-xl font-semibold tracking-tight text-foreground">
                   {result.point_quadrant.replace(/_/g, " ")}
                 </p>
-                <p className="mt-1 text-2xs text-slate-600">
+                <p className="mt-1 text-2xs text-muted">
                   Still the headline. The distribution below sits beside it.
                 </p>
               </div>
@@ -195,7 +201,7 @@ export default function UncertaintyPanel({ result, busy, onRun }: UncertaintyPan
                 <span className={`chip ${STABILITY_STYLE[result.verdict_stability]}`}>
                   {result.verdict_stability}
                 </span>
-                <p className="num mt-1.5 text-xs text-slate-400">
+                <p className="num mt-1.5 text-xs text-muted">
                   entropy {result.entropy_bits.toFixed(3)} / {MAX_ENTROPY.toFixed(3)} bits
                 </p>
               </div>
@@ -206,23 +212,23 @@ export default function UncertaintyPanel({ result, busy, onRun }: UncertaintyPan
             <div className="relative mt-4">
               <div className="meter">
                 <div
-                  className="meter-fill bg-gradient-to-r from-positive via-caution to-negative"
+                  className={`meter-fill ${BAND_FILL[result.verdict_stability] ?? "bg-chart-2"}`}
                   style={{ width: `${Math.max(entropyPct, 1.5)}%` }}
                 />
               </div>
-              <div className="mt-1 flex justify-between text-2xs text-slate-700">
+              <div className="mt-1 flex justify-between text-2xs text-subtle">
                 <span>0 · certain</span>
                 <span>{MAX_ENTROPY.toFixed(2)} · coin flip</span>
               </div>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+            <p className="mt-2 text-xs leading-relaxed text-muted">
               {STABILITY_COPY[result.verdict_stability]}
             </p>
 
             {result.modal_quadrant !== result.point_quadrant && (
-              <p className="mt-3 rounded-md border border-caution/30 bg-ink/60 p-3 text-xs leading-relaxed text-slate-300">
+              <p className="mt-3 rounded-md border border-warning/30 bg-background/60 p-3 text-xs leading-relaxed text-foreground">
                 The most common quadrant across draws is{" "}
-                <span className="text-caution">
+                <span className="text-warning">
                   {result.modal_quadrant.replace(/_/g, " ")}
                 </span>
                 , not the point verdict. The point estimate sits near a boundary the
@@ -244,7 +250,7 @@ export default function UncertaintyPanel({ result, busy, onRun }: UncertaintyPan
 
           <div className="panel p-4">
             <h4 className="label">90% credible intervals</h4>
-            <p className="mb-1 text-2xs text-slate-600">
+            <p className="mb-1 text-2xs text-muted">
               Empirical percentiles of the draws, drawn on the fixed 1–5 axis rather
               than rescaled to themselves, so a wide band looks wide.
             </p>
@@ -253,11 +259,11 @@ export default function UncertaintyPanel({ result, busy, onRun }: UncertaintyPan
           </div>
 
           {analystWarning && (
-            <div className="panel border-caution/40 bg-caution/[0.04] p-4">
-              <h4 className="label text-caution">
+            <div className="panel border-warning/40 bg-warning/[0.04] p-4">
+              <h4 className="label text-warning">
                 These probabilities are conditional on ranges you typed
               </h4>
-              <p className="text-xs leading-relaxed text-slate-400">{analystWarning}</p>
+              <p className="text-xs leading-relaxed text-muted">{analystWarning}</p>
             </div>
           )}
 
@@ -265,19 +271,19 @@ export default function UncertaintyPanel({ result, busy, onRun }: UncertaintyPan
             <summary className="label mb-0 cursor-pointer">
               Method, and how this differs from sensitivity
             </summary>
-            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+            <p className="mt-2 text-xs leading-relaxed text-muted">
               {basis.versus_sensitivity_analysis}
             </p>
-            <p className="mt-2 num text-2xs text-accent">
+            <p className="mt-2 num text-2xs text-primary">
               {basis.distribution_formula}
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-slate-500">
+            <p className="mt-2 text-xs leading-relaxed text-muted">
               {basis.distribution_choice_note}
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-slate-500">
+            <p className="mt-2 text-xs leading-relaxed text-muted">
               {basis.held_fixed_note}
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-slate-500">{basis.determinism}</p>
+            <p className="mt-2 text-xs leading-relaxed text-muted">{basis.determinism}</p>
           </details>
         </>
       )}

@@ -104,8 +104,8 @@ rebuilding the benchmark table from EDGAR, and verifying an install are all in
 [docs/running.md](docs/running.md).
 
 <p align="center">
-  <img src="docs/images/swot.jpg" alt="Scored SWOT grid with provenance on every factor" width="49%">
-  <img src="docs/images/palette.jpg" alt="Command palette" width="49%">
+  <img src="docs/images/swot.jpg" alt="Scored SWOT grid, with the provenance of every factor and the pipeline jump list" width="49%">
+  <img src="docs/images/dashboard.jpg" alt="Dashboard showing benchmark provenance" width="49%">
 </p>
 
 ---
@@ -148,6 +148,7 @@ is the spine.
 
 | | |
 |---|---|
+| [DESIGN.md](docs/DESIGN.md) | The Paper theme: tokens, the one-accent budget, the signature details, and how to check them |
 | [PRD.md](docs/PRD.md) | Product requirements as built: flows, features, non-goals and what this is not allowed to claim |
 | [TRD.md](docs/TRD.md) | Architecture, the 13-table schema, the 45-route API map, security posture, risks |
 | [architecture.md](docs/architecture.md) | What is real vs simulated, every bug the live data found, design deviations |

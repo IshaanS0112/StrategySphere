@@ -60,7 +60,7 @@ function ShortcutHelp({ open, onClose }: { open: boolean; onClose: () => void })
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 px-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 px-4"
       role="presentation"
       onMouseDown={onClose}
     >
@@ -68,18 +68,18 @@ function ShortcutHelp({ open, onClose }: { open: boolean; onClose: () => void })
         role="dialog"
         aria-modal="true"
         aria-label="Keyboard shortcuts"
-        className="panel animate-fade-up w-full max-w-sm overflow-hidden shadow-raised"
+        className="panel animate-fade-up w-full max-w-sm overflow-hidden shadow-popover"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-edge px-4 py-3">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <h2 className="section-title">Keyboard</h2>
           <kbd className="chip chip-neutral">esc</kbd>
         </div>
-        <dl className="divide-y divide-edge/40">
+        <dl className="divide-y divide-border/40">
           {SHORTCUTS.map(([keys, what]) => (
             <div key={keys} className="flex items-center justify-between gap-4 px-4 py-2">
-              <dt className="text-xs text-slate-300">{what}</dt>
-              <dd className="shrink-0 font-mono text-2xs text-slate-500">{keys}</dd>
+              <dt className="text-xs text-foreground">{what}</dt>
+              <dd className="shrink-0 font-mono text-2xs text-muted">{keys}</dd>
             </div>
           ))}
         </dl>
@@ -174,7 +174,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <div className="min-h-screen md:pl-14">
         <nav
           aria-label="Sections"
-          className="fixed inset-y-0 left-0 z-40 hidden w-14 flex-col items-center border-r border-edge bg-ink-soft/95 py-3 backdrop-blur-xl md:flex"
+          className="fixed inset-y-0 left-0 z-40 hidden w-14 flex-col items-center border-r border-border bg-background/95 py-3 backdrop-blur-xl md:flex"
         >
           <Link to="/" aria-label="StrategySphere home" className="mb-4 rounded-lg">
             <LogoMark className="h-7 w-7" />
@@ -192,8 +192,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     [
                       "group relative flex h-10 w-10 items-center justify-center rounded-lg transition-colors duration-200",
                       isActive
-                        ? "bg-panel-3 text-accent before:absolute before:-left-3 before:h-5 before:w-[3px] before:rounded-r-full before:bg-accent"
-                        : "text-slate-500 hover:bg-panel-2 hover:text-slate-200",
+                        ? "bg-surface-2 text-primary before:absolute before:-left-3 before:h-5 before:w-0.5 before:bg-primary"
+                        : "text-muted hover:bg-surface-2 hover:text-foreground",
                     ].join(" ")
                   }
                 >
@@ -209,26 +209,26 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             rel="noreferrer"
             title="Documentation"
             aria-label="Documentation"
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-panel-2 hover:text-slate-200"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-foreground"
           >
             <BookIcon />
           </a>
         </nav>
 
-        <header className="sticky top-0 z-30 border-b border-edge/80 bg-ink/85 backdrop-blur-xl">
+        <header className="sticky top-0 z-30 border-b border-border/80 bg-background/85 backdrop-blur-xl">
           <div className="flex h-12 items-center gap-3 px-4 sm:px-6">
             <Link to="/" aria-label="StrategySphere home" className="md:hidden">
               <LogoMark className="h-6 w-6" />
             </Link>
 
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-xs">
-              <Link to={sectionHref} className="shrink-0 font-medium text-slate-400 transition-colors hover:text-slate-100">
+              <Link to={sectionHref} className="shrink-0 font-medium text-muted transition-colors hover:text-foreground">
                 {section}
               </Link>
               {leaf ? (
                 <>
-                  <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-slate-700" />
-                  <span className="truncate font-semibold text-slate-100">{leaf}</span>
+                  <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-subtle" />
+                  <span className="truncate font-semibold text-foreground">{leaf}</span>
                 </>
               ) : null}
             </nav>
@@ -240,12 +240,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
-                className="btn-ghost h-8 gap-2 px-2.5 text-slate-400"
+                className="btn-ghost h-8 gap-2 px-2.5 text-muted"
                 aria-label="Open command palette"
               >
                 <SearchIcon className="h-3.5 w-3.5" />
                 <span className="hidden text-2xs lg:inline">Jump to</span>
-                <kbd className="hidden rounded border border-edge-strong px-1 text-2xs text-slate-500 lg:inline">
+                <kbd className="hidden rounded border border-strong px-1 text-2xs text-muted lg:inline">
                   {isMac() ? "⌘" : "Ctrl "}K
                 </kbd>
               </button>
@@ -253,13 +253,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6">{children}</main>
+        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</main>
 
-        <footer className="mx-auto max-w-[1400px] px-4 pb-10 sm:px-6">
-          <p className="border-t border-edge/60 pt-4 text-2xs leading-relaxed text-slate-600">
+        <footer className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
+          <p className="border-t border-border/60 pt-4 text-2xs leading-relaxed text-muted">
             Every figure on every screen is computed before any language model is called. Benchmarks are built
             from SEC XBRL filings. The framework itself has been backtested and did not beat a revenue-growth
-            baseline — <span className="text-slate-500">docs/validation_results.md</span>.
+            baseline — <span className="text-muted">docs/validation_results.md</span>.
           </p>
         </footer>
 

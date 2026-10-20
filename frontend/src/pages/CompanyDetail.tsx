@@ -66,30 +66,27 @@ function StageShell({
   children?: React.ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-20 space-y-3">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 gap-3">
-          {/* The step number carries whether the stage has run, so the page
-              reads as a pipeline with progress rather than a list of panels. */}
+    <section id={id} className="scroll-mt-20">
+      <div className="rule" />
+      <div className="flex flex-wrap items-start justify-between gap-4 pb-4 pt-5">
+        <div className="flex min-w-0 gap-4">
+          {/* A numbered section, which is the Paper signature. The number is
+              muted until the stage has run, so the page still reads as a
+              pipeline with progress. */}
           <span
             aria-hidden="true"
-            className={[
-              "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-2xs font-semibold",
-              done
-                ? "border-accent/40 bg-accent/10 text-accent"
-                : "border-edge bg-panel-2 text-slate-600",
-            ].join(" ")}
+            className={`section-no mt-0.5 shrink-0 ${done ? "text-primary" : ""}`}
           >
-            {index}
+            {String(index).padStart(2, "0")}
           </span>
           <div className="min-w-0">
             <h2 className="section-title">{title}</h2>
-            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-500">{subtitle}</p>
+            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{subtitle}</p>
           </div>
         </div>
         <div className="shrink-0">{action}</div>
       </div>
-      <div className="pl-0 sm:pl-9">{children}</div>
+      <div className="pl-0 sm:pl-10">{children}</div>
     </section>
   );
 }
@@ -97,7 +94,7 @@ function StageShell({
 function NotRun({ children }: { children: React.ReactNode }) {
   return (
     <div className="panel border-dashed p-6 text-center">
-      <p className="text-xs text-slate-500">{children}</p>
+      <p className="text-xs text-muted">{children}</p>
     </div>
   );
 }
@@ -247,13 +244,23 @@ export default function CompanyDetail() {
     if (!error) return <PageSkeleton />;
     return (
       <div className="panel p-10 text-center">
-        <p className="text-sm text-negative">{error}</p>
+        <p className="text-sm text-danger">{error}</p>
         <Link to="/" className="btn-ghost mt-4">
           Back to companies
         </Link>
       </div>
     );
   }
+
+  // Exactly one primary action per screen: the first stage not yet run.
+  const nextStage: Stage | null =
+    (!swot && "swot") ||
+    (!matrix && "matrix") ||
+    (!pricing && "pricing") ||
+    (!report && "report") ||
+    (!porters && "porters") ||
+    null;
+  const runClass = (stage: Stage) => (nextStage === stage ? "btn-primary" : "btn-ghost");
 
   const stageLinks: StageLink[] = [
     { id: "stage-swot", label: "SWOT scoring", done: Boolean(swot) },
@@ -271,9 +278,7 @@ export default function CompanyDetail() {
       <header className="panel overflow-hidden">
         <div className="flex flex-wrap items-start justify-between gap-4 p-5">
           <div className="min-w-0">
-            <h1 className="text-xl font-semibold tracking-tight text-slate-50">
-              {company.name}
-            </h1>
+            <h1 className="display text-4xl text-foreground">{company.name}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               {company.industry && <span className="chip chip-neutral">{company.industry}</span>}
               <span className="chip chip-neutral">
@@ -303,7 +308,7 @@ export default function CompanyDetail() {
         {/* Headline figures, once the matrix exists. An executive reading this
             page should not have to scroll to find the verdict. */}
         {matrix && (
-          <dl className="grid grid-cols-2 divide-x divide-edge/40 border-t border-edge/70 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 divide-x divide-border/40 border-t border-border/70 sm:grid-cols-4">
             {[
               ["Attractiveness", matrix.overall_attractiveness_score.toFixed(2)],
               ["Strength", matrix.competitive_strength_score.toFixed(2)],
@@ -320,7 +325,7 @@ export default function CompanyDetail() {
                 <dd
                   className={[
                     "truncate text-sm font-semibold",
-                    i < 2 ? "num text-slate-50" : "text-slate-200",
+                    i < 2 ? "num text-foreground" : "text-foreground",
                   ].join(" ")}
                 >
                   {value}
@@ -330,14 +335,14 @@ export default function CompanyDetail() {
           </dl>
         )}
 
-        <p className="border-t border-edge/70 px-5 py-3 text-2xs leading-relaxed text-slate-600">
-          <span className="font-semibold uppercase tracking-label text-slate-500">Source</span>{" "}
+        <p className="border-t border-border/70 px-5 py-3 text-2xs leading-relaxed text-muted">
+          <span className="font-semibold uppercase tracking-label text-muted">Source</span>{" "}
           {company.data_source}
         </p>
       </header>
 
       {error && (
-        <p className="panel border-negative/40 bg-negative/5 p-3 text-xs text-negative">
+        <p className="panel border-danger/40 bg-danger/5 p-3 text-xs text-danger">
           {error}
         </p>
       )}
@@ -351,7 +356,7 @@ export default function CompanyDetail() {
         title="SWOT scoring"
         subtitle="Financial metrics compared against the peer-set median (or the industry band when there are too few peers), bucketed into 1-5 impact scores. Metrics inside the neutral band produce no factor."
         action={
-          <button className="btn-primary" onClick={() => void run("swot")} disabled={busy !== null}>
+          <button className={runClass("swot")} onClick={() => void run("swot")} disabled={busy !== null}>
             {busy === "swot" ? "Scoring…" : swot ? "Re-run" : "Run SWOT"}
           </button>
         }
@@ -371,7 +376,7 @@ export default function CompanyDetail() {
         subtitle="Market attractiveness from growth, size, industry profitability, and HHI-derived competitive intensity. Competitive strength from the scored SWOT grid."
         action={
           <button
-            className="btn-primary"
+            className={runClass("matrix")}
             onClick={() => void run("matrix")}
             disabled={busy !== null || !swot}
             title={swot ? undefined : "Run the SWOT analysis first"}
@@ -383,7 +388,7 @@ export default function CompanyDetail() {
         {matrix ? (
           <AttractivenessMatrix result={matrix} />
         ) : (
-          <p className="panel p-5 text-sm text-slate-500">
+          <p className="panel p-5 text-sm text-muted">
             {swot ? "Not run yet." : "Blocked: the strength axis comes from the SWOT grid."}
           </p>
         )}
@@ -397,7 +402,7 @@ export default function CompanyDetail() {
         subtitle="Cost-plus anchor blended with the competitor benchmark, then adjusted for the shared-feature quality gap and floored at cost."
         action={
           <button
-            className="btn-primary"
+            className={runClass("pricing")}
             onClick={() => void run("pricing")}
             disabled={busy !== null}
           >
@@ -460,7 +465,7 @@ export default function CompanyDetail() {
         subtitle="The structured context is frozen from the stages above, then narrated. With no API key configured, the templated fallback produces the same numbers without the prose."
         action={
           <button
-            className="btn-primary"
+            className={runClass("report")}
             onClick={() => void run("report")}
             disabled={busy !== null || !matrix}
             title={matrix ? undefined : "Run the matrix first"}
@@ -472,7 +477,7 @@ export default function CompanyDetail() {
         {report ? (
           <ReportView report={report} />
         ) : (
-          <p className="panel p-5 text-sm text-slate-500">
+          <p className="panel p-5 text-sm text-muted">
             {matrix ? "Not generated yet." : "Blocked: there is nothing computed to narrate."}
           </p>
         )}
@@ -486,7 +491,7 @@ export default function CompanyDetail() {
         subtitle="Industry structure rather than firm position, so it needs no upstream stage. Rivalry is computed from HHI; two of the five forces have no proxy in this data and are analyst input or nothing."
         action={
           <button
-            className="btn-primary"
+            className={runClass("porters")}
             onClick={() => void run("porters")}
             disabled={busy !== null}
           >
@@ -507,7 +512,7 @@ export default function CompanyDetail() {
         done={Boolean(sensitivity)}
         title="Sensitivity"
         subtitle="The minimum change in any single input that would flip the quadrant. Solved exactly rather than searched, because the attractiveness score is linear in its axes."
-        action={<span className="text-xs text-slate-600">derived from the stored matrix</span>}
+        action={<span className="text-xs text-muted">derived from the stored matrix</span>}
       >
         {sensitivity ? (
           <SensitivityPanel result={sensitivity} />
@@ -524,7 +529,7 @@ export default function CompanyDetail() {
         done={Boolean(uncertainty)}
         title="Uncertainty"
         subtitle="Every input above is a point estimate. State a range for any of them and 10,000 seeded draws report how likely each quadrant is, with the Shannon entropy of that distribution as a single measure of how much the verdict survives."
-        action={<span className="text-xs text-slate-600">needs a matrix result</span>}
+        action={<span className="text-xs text-muted">needs a matrix result</span>}
       >
         {matrix ? (
           <UncertaintyPanel
@@ -543,7 +548,7 @@ export default function CompanyDetail() {
         done={scenarios.length > 0}
         title="What-if scenarios"
         subtitle="Recompute the pipeline under a named set of overrides and diff against the stored baseline. Nothing here mutates the company."
-        action={<span className="text-xs text-slate-600">{scenarios.length} saved</span>}
+        action={<span className="text-xs text-muted">{scenarios.length} saved</span>}
       >
         {matrix ? (
           <ScenarioPanel

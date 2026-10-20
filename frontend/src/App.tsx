@@ -21,7 +21,7 @@ export default function App() {
           path="*"
           element={
             <div className="panel p-8 text-center">
-              <p className="text-sm text-slate-400">Nothing here.</p>
+              <p className="text-sm text-muted">Nothing here.</p>
               <Link to="/" className="btn-ghost mt-4">
                 Back to companies
               </Link>

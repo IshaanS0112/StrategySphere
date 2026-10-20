@@ -88,7 +88,7 @@ export default function NewCompany() {
   return (
     <form onSubmit={submit} className="space-y-5">
       <section className="panel p-5">
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-300">
+        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-foreground">
           Company
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -130,7 +130,7 @@ export default function NewCompany() {
             required
             minLength={3}
           />
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-muted">
             Recorded on every downstream result. A case study with no provenance is not a
             case study.
           </p>
@@ -138,10 +138,10 @@ export default function NewCompany() {
       </section>
 
       <section className="panel p-5">
-        <h2 className="mb-1 text-sm font-semibold uppercase tracking-wider text-slate-300">
+        <h2 className="mb-1 text-sm font-semibold uppercase tracking-wider text-foreground">
           Financials
         </h2>
-        <p className="mb-4 text-xs text-slate-500">
+        <p className="mb-4 text-xs text-muted">
           Leave a field blank to omit it. Omitted metrics are skipped by the SWOT engine,
           not imputed.
         </p>
@@ -150,7 +150,7 @@ export default function NewCompany() {
             <div key={field.key}>
               <label className="label" htmlFor={field.key}>
                 {field.label}
-                {field.hint ? <span className="ml-1 text-slate-600">{field.hint}</span> : null}
+                {field.hint ? <span className="ml-1 text-muted">{field.hint}</span> : null}
               </label>
               <input
                 id={field.key}
@@ -167,7 +167,7 @@ export default function NewCompany() {
       </section>
 
       <section className="panel p-5">
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-300">
+        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-foreground">
           Market
         </h2>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -204,10 +204,10 @@ export default function NewCompany() {
       </section>
 
       <section className="panel p-5">
-        <h2 className="mb-1 text-sm font-semibold uppercase tracking-wider text-slate-300">
+        <h2 className="mb-1 text-sm font-semibold uppercase tracking-wider text-foreground">
           Feature scores
         </h2>
-        <p className="mb-3 text-xs text-slate-500">
+        <p className="mb-3 text-xs text-muted">
           Comma-separated <code>name: score</code> pairs on a 1-5 scale. Use the same
           feature names on the competitors — only shared features are compared.
         </p>
@@ -219,7 +219,7 @@ export default function NewCompany() {
         />
       </section>
 
-      {error && <p className="panel border-negative/40 p-3 text-xs text-negative">{error}</p>}
+      {error && <p className="panel border-danger/40 p-3 text-xs text-danger">{error}</p>}
 
       <div className="flex gap-3">
         <button className="btn-primary" disabled={submitting}>

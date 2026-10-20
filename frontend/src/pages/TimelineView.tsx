@@ -15,10 +15,10 @@ const LOW = 2.5;
 const HIGH = 3.5;
 
 const TREND_TONE: Record<string, string> = {
-  IMPROVING: "text-positive",
-  STABLE: "text-slate-400",
-  DETERIORATING: "text-negative",
-  INSUFFICIENT_DATA: "text-slate-600",
+  IMPROVING: "text-success",
+  STABLE: "text-muted",
+  DETERIORATING: "text-danger",
+  INSUFFICIENT_DATA: "text-muted",
 };
 
 const scaleX = (v: number) => PAD + ((v - MIN) / (MAX - MIN)) * (SIZE - 2 * PAD);
@@ -31,34 +31,34 @@ function MigrationPlot({ points }: { points: TimelinePoint[] }) {
 
   return (
     <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-full" role="img" aria-label="Quadrant migration">
-      <rect x={PAD} y={PAD} width={SIZE - 2 * PAD} height={SIZE - 2 * PAD} fill="none" stroke="#232c42" />
+      <rect x={PAD} y={PAD} width={SIZE - 2 * PAD} height={SIZE - 2 * PAD} fill="none" stroke="var(--border)" />
       {[LOW, HIGH].map((v) => (
         <g key={v}>
-          <line x1={scaleX(v)} y1={PAD} x2={scaleX(v)} y2={SIZE - PAD} stroke="#232c42" strokeDasharray="3 3" />
-          <line x1={PAD} y1={scaleY(v)} x2={SIZE - PAD} y2={scaleY(v)} stroke="#232c42" strokeDasharray="3 3" />
+          <line x1={scaleX(v)} y1={PAD} x2={scaleX(v)} y2={SIZE - PAD} stroke="var(--border)" strokeDasharray="3 3" />
+          <line x1={PAD} y1={scaleY(v)} x2={SIZE - PAD} y2={scaleY(v)} stroke="var(--border)" strokeDasharray="3 3" />
         </g>
       ))}
       {[MIN, LOW, HIGH, MAX].map((v) => (
         <g key={`t${v}`}>
-          <text x={scaleX(v)} y={SIZE - PAD + 14} fontSize="9" fill="#64748b" textAnchor="middle">{v}</text>
-          <text x={PAD - 8} y={scaleY(v) + 3} fontSize="9" fill="#64748b" textAnchor="end">{v}</text>
+          <text x={scaleX(v)} y={SIZE - PAD + 14} fontSize="9" fill="var(--text-subtle)" textAnchor="middle">{v}</text>
+          <text x={PAD - 8} y={scaleY(v) + 3} fontSize="9" fill="var(--text-subtle)" textAnchor="end">{v}</text>
         </g>
       ))}
-      <text x={SIZE / 2} y={SIZE - 6} fontSize="10" fill="#94a3b8" textAnchor="middle">
+      <text x={SIZE / 2} y={SIZE - 6} fontSize="10" fill="var(--muted-foreground)" textAnchor="middle">
         Competitive strength →
       </text>
       <text
         x={12}
         y={SIZE / 2}
         fontSize="10"
-        fill="#94a3b8"
+        fill="var(--muted-foreground)"
         textAnchor="middle"
         transform={`rotate(-90 12 ${SIZE / 2})`}
       >
         Market attractiveness →
       </text>
 
-      <path d={path} fill="none" stroke="#f0b429" strokeWidth="1.5" strokeOpacity="0.5" />
+      <path d={path} fill="none" stroke="var(--primary)" strokeWidth="1.5" strokeOpacity="0.5" />
       {points.map((p, i) => {
         const last = i === points.length - 1;
         return (
@@ -67,16 +67,16 @@ function MigrationPlot({ points }: { points: TimelinePoint[] }) {
               cx={scaleX(p.strength)}
               cy={scaleY(p.attractiveness)}
               r={last ? 5 : 3.5}
-              fill={last ? "#f0b429" : "#f0b429"}
+              fill={last ? "var(--primary)" : "var(--primary)"}
               fillOpacity={last ? 1 : 0.35}
-              stroke={p.borderline ? "#fbbf24" : "none"}
+              stroke={p.borderline ? "var(--warning)" : "none"}
               strokeWidth={p.borderline ? 1.5 : 0}
             />
             <text
               x={scaleX(p.strength) + 8}
               y={scaleY(p.attractiveness) - 6}
               fontSize="9"
-              fill="#94a3b8"
+              fill="var(--muted-foreground)"
               fontFamily="monospace"
             >
               {p.period_label}
@@ -108,9 +108,9 @@ export default function TimelineView() {
 
   if (!timeline) {
     return (
-      <p className="panel p-6 text-sm text-slate-400">
+      <p className="panel p-6 text-sm text-muted">
         {error ?? "Loading…"}{" "}
-        <Link to="/" className="text-accent">
+        <Link to="/" className="text-primary">
           Back
         </Link>
       </p>
@@ -124,14 +124,14 @@ export default function TimelineView() {
       <header className="panel p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-lg font-semibold text-slate-100">{timeline.entity_key}</h1>
-            <p className="text-xs text-slate-500">{timeline.points.length} scored period(s)</p>
+            <h1 className="text-lg font-semibold text-foreground">{timeline.entity_key}</h1>
+            <p className="text-xs text-muted">{timeline.points.length} scored period(s)</p>
           </div>
           <Link to="/" className="btn-ghost">
             All companies
           </Link>
         </div>
-        <p className="mt-3 border-t border-edge pt-3 text-sm text-slate-300">
+        <p className="mt-3 border-t border-border pt-3 text-sm text-foreground">
           {timeline.summary}
         </p>
       </header>
@@ -141,7 +141,7 @@ export default function TimelineView() {
           {timeline.points.length >= 2 ? (
             <MigrationPlot points={timeline.points} />
           ) : (
-            <p className="p-6 text-sm text-slate-500">
+            <p className="p-6 text-sm text-muted">
               A migration path needs at least two scored periods.
             </p>
           )}
@@ -152,27 +152,27 @@ export default function TimelineView() {
             <h4 className="label">
               Trend
             </h4>
-            <div className="flex items-baseline justify-between border-t border-edge/60 py-1.5">
-              <span className="text-xs text-slate-400">Market attractiveness</span>
+            <div className="flex items-baseline justify-between border-t border-border/60 py-1.5">
+              <span className="text-xs text-muted">Market attractiveness</span>
               <span className={`text-sm ${TREND_TONE[timeline.attractiveness_trend]}`}>
                 {timeline.attractiveness_trend.replace(/_/g, " ").toLowerCase()}{" "}
-                <span className="num text-xs text-slate-500">
+                <span className="num text-xs text-muted">
                   {basis.attractiveness_delta > 0 ? "+" : ""}
                   {basis.attractiveness_delta}
                 </span>
               </span>
             </div>
-            <div className="flex items-baseline justify-between border-t border-edge/60 py-1.5">
-              <span className="text-xs text-slate-400">Competitive strength</span>
+            <div className="flex items-baseline justify-between border-t border-border/60 py-1.5">
+              <span className="text-xs text-muted">Competitive strength</span>
               <span className={`text-sm ${TREND_TONE[timeline.strength_trend]}`}>
                 {timeline.strength_trend.replace(/_/g, " ").toLowerCase()}{" "}
-                <span className="num text-xs text-slate-500">
+                <span className="num text-xs text-muted">
                   {basis.strength_delta > 0 ? "+" : ""}
                   {basis.strength_delta}
                 </span>
               </span>
             </div>
-            <p className="mt-2 text-2xs leading-relaxed text-slate-600">
+            <p className="mt-2 text-2xs leading-relaxed text-muted">
               Moves smaller than {basis.material_delta_threshold} on a 1–5 axis are
               reported as stable rather than as a trend.
             </p>
@@ -184,16 +184,16 @@ export default function TimelineView() {
                 Quadrant changes
               </h4>
               {timeline.quadrant_changes.map((change, i) => (
-                <div key={i} className="border-t border-edge/60 py-2 first:border-t-0">
-                  <span className="text-sm text-slate-200">
+                <div key={i} className="border-t border-border/60 py-2 first:border-t-0">
+                  <span className="text-sm text-foreground">
                     {change.from_period} → {change.to_period}
                   </span>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-muted">
                     {change.from_quadrant?.replace(/_/g, " ")} →{" "}
                     {change.to_quadrant?.replace(/_/g, " ")}
                   </p>
                   {change.either_side_borderline && (
-                    <span className="chip mt-1 border-caution/50 text-caution">
+                    <span className="chip mt-1 border-warning/50 text-warning">
                       a period was borderline
                     </span>
                   )}
@@ -203,13 +203,13 @@ export default function TimelineView() {
           )}
 
           {timeline.excluded.length > 0 && (
-            <div className="panel border-caution/30 p-4">
-              <h4 className="mb-1 text-xs font-semibold uppercase tracking-wider text-caution">
+            <div className="panel border-warning/30 p-4">
+              <h4 className="mb-1 text-xs font-semibold uppercase tracking-wider text-warning">
                 Excluded periods
               </h4>
               {timeline.excluded.map((entry, i) => (
-                <p key={i} className="py-1 text-xs leading-relaxed text-slate-400">
-                  <span className="text-slate-300">{entry.period_label ?? "unlabelled"}</span>
+                <p key={i} className="py-1 text-xs leading-relaxed text-muted">
+                  <span className="text-foreground">{entry.period_label ?? "unlabelled"}</span>
                   {" — "}
                   {entry.reason}
                 </p>
@@ -219,7 +219,7 @@ export default function TimelineView() {
         </div>
       </div>
 
-      <p className="text-xs leading-relaxed text-slate-500">
+      <p className="text-xs leading-relaxed text-muted">
         {basis.trend_method} {basis.borderline_caveat}
       </p>
     </div>

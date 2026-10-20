@@ -39,7 +39,7 @@ export default function StageNav({ stages }: { stages: StageLink[] }) {
   return (
     <nav aria-label="Analysis stages" className="sticky top-16 hidden xl:block">
       <p className="eyebrow mb-2.5">Pipeline</p>
-      <ol className="space-y-0.5 border-l border-edge">
+      <ol className="space-y-0.5 border-l border-border">
         {stages.map((stage, index) => (
           <li key={stage.id}>
             <a
@@ -48,15 +48,15 @@ export default function StageNav({ stages }: { stages: StageLink[] }) {
               className={[
                 "group flex items-center gap-2.5 border-l-2 py-1.5 pl-3 text-xs transition-colors duration-200",
                 active === stage.id
-                  ? "-ml-px border-accent font-semibold text-slate-50"
-                  : "-ml-px border-transparent text-slate-500 hover:text-slate-200",
+                  ? "-ml-px border-primary font-semibold text-foreground"
+                  : "-ml-px border-transparent text-muted hover:text-foreground",
               ].join(" ")}
             >
               <span
                 aria-hidden="true"
                 className={[
-                  "flex h-4 w-4 shrink-0 items-center justify-center rounded text-[9px] font-semibold",
-                  stage.done ? "bg-accent/15 text-accent" : "bg-panel-3 text-slate-600",
+                  "flex h-4 w-4 shrink-0 items-center justify-center rounded font-mono text-2xs",
+                  stage.done ? "bg-primary/15 text-primary" : "bg-surface-2 text-muted",
                 ].join(" ")}
               >
                 {index + 1}

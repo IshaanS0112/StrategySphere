@@ -1,7 +1,7 @@
 /** Loading placeholders shaped like the content they stand in for. */
 
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div className={`animate-pulse rounded bg-panel-3 ${className}`} aria-hidden="true" />;
+  return <div className={`animate-pulse rounded bg-surface-2 ${className}`} aria-hidden="true" />;
 }
 
 /** The company header: title, chips, and the four-figure stat strip. */
@@ -15,7 +15,7 @@ export function HeaderSkeleton() {
           <Skeleton className="h-4 w-24" />
         </div>
       </div>
-      <dl className="grid grid-cols-2 divide-x divide-edge/50 border-t border-edge/70 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 divide-x divide-border/50 border-t border-border/70 sm:grid-cols-4">
         {[0, 1, 2, 3].map((cell) => (
           <div key={cell} className="space-y-2 px-5 py-3">
             <Skeleton className="h-2.5 w-20" />
