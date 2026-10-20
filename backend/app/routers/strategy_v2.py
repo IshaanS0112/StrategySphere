@@ -8,7 +8,7 @@ from sqlalchemy import select
 from app import errors
 from app.db import queries
 from app.models import Company
-from app.routers.deps import AppSettings, CurrentCompany, DbSession
+from app.routers.deps import AppSettings, CurrentCompany, DbSession, require
 from app.schemas import (
     PortersAnalysisOut,
     ScenarioCreate,
@@ -46,13 +46,10 @@ def create_porters_analysis(company: CurrentCompany, db: DbSession, settings: Ap
 
 @router.get("/companies/{company_id}/porters-analysis", response_model=PortersAnalysisOut)
 def get_porters_analysis(company: CurrentCompany, db: DbSession):
-    row = queries.latest_porters(db, company.id)
-    if row is None:
-        raise errors.AppError(
-            errors.NOT_FOUND,
-            "No Porter's Five Forces analysis has been run for this company yet.",
-        )
-    return row
+    return require(
+        queries.latest_porters(db, company.id),
+        "No Porter's Five Forces analysis has been run for this company yet.",
+    )
 
 
 # --------------------------------------------------------------------------

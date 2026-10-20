@@ -1,14 +1,11 @@
 import type { MarketAttractiveness } from "../api/types";
+import { QuadrantFrame, makeScales } from "./QuadrantChart";
 
 /** The GE-McKinsey grid, drawn to scale. */
 
 const SIZE = 340;
 const PAD = 44;
-const MIN = 1;
-const MAX = 5;
-
-const LOW = 2.5;
-const HIGH = 3.5;
+const { scaleX, scaleY } = makeScales(SIZE, PAD);
 
 const QUADRANT_COPY: Record<string, string> = {
   INVEST_GROW: "Attractive market, strong position — fund growth and defend share.",
@@ -16,149 +13,11 @@ const QUADRANT_COPY: Record<string, string> = {
     "One axis is strong and the other is not — invest only where an advantage already exists.",
   HARVEST_DIVEST: "Weak position in an unattractive market — harvest cash, assess exit.",
 };
-
 const QUADRANT_TONE: Record<string, string> = {
   INVEST_GROW: "text-success",
   SELECTIVE_INVEST: "text-foreground",
   HARVEST_DIVEST: "text-danger",
 };
-
-function scaleX(value: number) {
-  return PAD + ((value - MIN) / (MAX - MIN)) * (SIZE - 2 * PAD);
-}
-
-function scaleY(value: number) {
-  // SVG y grows downward; attractiveness should grow upward.
-  return SIZE - PAD - ((value - MIN) / (MAX - MIN)) * (SIZE - 2 * PAD);
-}
-
-const INK = "var(--border)";
-const TICK = "var(--text-subtle)";
-const AXIS_TEXT = "var(--muted-foreground)";
-
-/** Background wash per quadrant band, so the three verdicts read at a glance. */
-const BANDS = [
-  // [x0, x1, y0, y1, fill] in axis units. HARVEST lower-left, INVEST upper-right.
-  [MIN, LOW, MIN, LOW, "var(--danger)"],
-  [HIGH, MAX, HIGH, MAX, "var(--success)"],
-] as const;
-
-function Axis() {
-  return (
-    <g>
-      {BANDS.map(([x0, x1, y0, y1, fill]) => (
-        <rect
-          key={fill}
-          x={scaleX(x0)}
-          y={scaleY(y1)}
-          width={scaleX(x1) - scaleX(x0)}
-          height={scaleY(y0) - scaleY(y1)}
-          fill={fill}
-          fillOpacity={0.06}
-        />
-      ))}
-
-      <rect
-        x={PAD}
-        y={PAD}
-        width={SIZE - 2 * PAD}
-        height={SIZE - 2 * PAD}
-        fill="none"
-        stroke={INK}
-      />
-
-      {/* Threshold lines are solid and brighter than the frame: they are the
-          rule the verdict comes from, not decoration. */}
-      {[LOW, HIGH].map((value) => (
-        <g key={value}>
-          <line
-            x1={scaleX(value)}
-            y1={PAD}
-            x2={scaleX(value)}
-            y2={SIZE - PAD}
-            stroke="var(--border-strong)"
-            strokeDasharray="2 4"
-          />
-          <line
-            x1={PAD}
-            y1={scaleY(value)}
-            x2={SIZE - PAD}
-            y2={scaleY(value)}
-            stroke="var(--border-strong)"
-            strokeDasharray="2 4"
-          />
-        </g>
-      ))}
-
-      {[MIN, LOW, HIGH, MAX].map((value) => (
-        <g key={`t-${value}`}>
-          <text
-            x={scaleX(value)}
-            y={SIZE - PAD + 16}
-            fontSize="9"
-            fill={TICK}
-            textAnchor="middle"
-            fontFamily="JetBrains Mono, monospace"
-          >
-            {value}
-          </text>
-          <text
-            x={PAD - 9}
-            y={scaleY(value) + 3}
-            fontSize="9"
-            fill={TICK}
-            textAnchor="end"
-            fontFamily="JetBrains Mono, monospace"
-          >
-            {value}
-          </text>
-        </g>
-      ))}
-
-      {/* Corner labels rather than a legend: the reader is already looking at
-          the grid, and a detached legend is one more eye trip. */}
-      <text x={PAD + 6} y={PAD + 14} fontSize="8.5" fill="var(--text-subtle)" letterSpacing="1">
-        SELECTIVE
-      </text>
-      <text
-        x={SIZE - PAD - 6}
-        y={PAD + 14}
-        fontSize="8.5"
-        fill="var(--success)"
-        opacity="0.75"
-        textAnchor="end"
-        letterSpacing="1"
-      >
-        INVEST / GROW
-      </text>
-      <text x={PAD + 6} y={SIZE - PAD - 7} fontSize="8.5" fill="var(--danger)" opacity="0.75" letterSpacing="1">
-        HARVEST / DIVEST
-      </text>
-
-      <text
-        x={SIZE / 2}
-        y={SIZE - 4}
-        fontSize="9.5"
-        fill={AXIS_TEXT}
-        textAnchor="middle"
-        letterSpacing="0.5"
-      >
-        Competitive strength →
-      </text>
-      <text
-        x={11}
-        y={SIZE / 2}
-        fontSize="9.5"
-        fill={AXIS_TEXT}
-        textAnchor="middle"
-        letterSpacing="0.5"
-        transform={`rotate(-90 11 ${SIZE / 2})`}
-      >
-        Market attractiveness →
-      </text>
-    </g>
-  );
-}
 
 function ScoreRow({ label, value, note }: { label: string; value: number; note?: string }) {
   // A 1-5 score is easier to compare as a filled track than as four decimals
@@ -204,7 +63,7 @@ export default function AttractivenessMatrix({ result }: { result: MarketAttract
               <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
             </radialGradient>
           </defs>
-          <Axis />
+          <QuadrantFrame size={SIZE} pad={PAD} />
 
           {/* Guide lines down to each axis: the point's coordinates are the
               output, so make them readable off the axes directly. */}

@@ -10,7 +10,7 @@ from sqlalchemy import select
 from app import errors
 from app.db import queries
 from app.models import Company, Portfolio, PortfolioMember
-from app.routers.deps import AppSettings, CurrentCompany, DbSession
+from app.routers.deps import AppSettings, CurrentCompany, DbSession, require
 from app.schemas import (
     AllocationRequest,
     AllocationRunOut,
@@ -70,12 +70,10 @@ def create_uncertainty_analysis(
 
 @router.get("/companies/{company_id}/uncertainty", response_model=UncertaintyAnalysisOut)
 def get_uncertainty_analysis(company: CurrentCompany, db: DbSession):
-    row = queries.latest_uncertainty(db, company.id)
-    if row is None:
-        raise errors.AppError(
-            errors.NOT_FOUND, "No uncertainty analysis has been run for this company yet."
-        )
-    return row
+    return require(
+        queries.latest_uncertainty(db, company.id),
+        "No uncertainty analysis has been run for this company yet.",
+    )
 
 
 # --------------------------------------------------------------------------

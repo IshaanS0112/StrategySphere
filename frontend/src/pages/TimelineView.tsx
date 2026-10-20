@@ -4,15 +4,13 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { Timeline, TimelinePoint } from "../api/types";
 import { useBreadcrumb } from "../components/AppShell";
+import { QuadrantFrame, makeScales } from "../components/QuadrantChart";
 
 /** Quadrant migration across reporting periods. */
 
 const SIZE = 340;
 const PAD = 44;
-const MIN = 1;
-const MAX = 5;
-const LOW = 2.5;
-const HIGH = 3.5;
+const { scaleX, scaleY } = makeScales(SIZE, PAD);
 
 const TREND_TONE: Record<string, string> = {
   IMPROVING: "text-success",
@@ -21,9 +19,6 @@ const TREND_TONE: Record<string, string> = {
   INSUFFICIENT_DATA: "text-muted",
 };
 
-const scaleX = (v: number) => PAD + ((v - MIN) / (MAX - MIN)) * (SIZE - 2 * PAD);
-const scaleY = (v: number) => SIZE - PAD - ((v - MIN) / (MAX - MIN)) * (SIZE - 2 * PAD);
-
 function MigrationPlot({ points }: { points: TimelinePoint[] }) {
   const path = points
     .map((p, i) => `${i === 0 ? "M" : "L"} ${scaleX(p.strength)} ${scaleY(p.attractiveness)}`)
@@ -31,32 +26,7 @@ function MigrationPlot({ points }: { points: TimelinePoint[] }) {
 
   return (
     <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-full" role="img" aria-label="Quadrant migration">
-      <rect x={PAD} y={PAD} width={SIZE - 2 * PAD} height={SIZE - 2 * PAD} fill="none" stroke="var(--border)" />
-      {[LOW, HIGH].map((v) => (
-        <g key={v}>
-          <line x1={scaleX(v)} y1={PAD} x2={scaleX(v)} y2={SIZE - PAD} stroke="var(--border)" strokeDasharray="3 3" />
-          <line x1={PAD} y1={scaleY(v)} x2={SIZE - PAD} y2={scaleY(v)} stroke="var(--border)" strokeDasharray="3 3" />
-        </g>
-      ))}
-      {[MIN, LOW, HIGH, MAX].map((v) => (
-        <g key={`t${v}`}>
-          <text x={scaleX(v)} y={SIZE - PAD + 14} fontSize="9" fill="var(--text-subtle)" textAnchor="middle">{v}</text>
-          <text x={PAD - 8} y={scaleY(v) + 3} fontSize="9" fill="var(--text-subtle)" textAnchor="end">{v}</text>
-        </g>
-      ))}
-      <text x={SIZE / 2} y={SIZE - 6} fontSize="10" fill="var(--muted-foreground)" textAnchor="middle">
-        Competitive strength →
-      </text>
-      <text
-        x={12}
-        y={SIZE / 2}
-        fontSize="10"
-        fill="var(--muted-foreground)"
-        textAnchor="middle"
-        transform={`rotate(-90 12 ${SIZE / 2})`}
-      >
-        Market attractiveness →
-      </text>
+      <QuadrantFrame size={SIZE} pad={PAD} corners={false} />
 
       <path d={path} fill="none" stroke="var(--primary)" strokeWidth="1.5" strokeOpacity="0.5" />
       {points.map((p, i) => {
@@ -67,17 +37,19 @@ function MigrationPlot({ points }: { points: TimelinePoint[] }) {
               cx={scaleX(p.strength)}
               cy={scaleY(p.attractiveness)}
               r={last ? 5 : 3.5}
-              fill={last ? "var(--primary)" : "var(--primary)"}
+              fill="var(--primary)"
               fillOpacity={last ? 1 : 0.35}
               stroke={p.borderline ? "var(--warning)" : "none"}
               strokeWidth={p.borderline ? 1.5 : 0}
             />
+            {/* Periods that barely moved land on top of each other, so labels
+                alternate above and below the point rather than overprinting. */}
             <text
               x={scaleX(p.strength) + 8}
-              y={scaleY(p.attractiveness) - 6}
+              y={scaleY(p.attractiveness) + (i % 2 === 0 ? -7 : 13)}
               fontSize="9"
               fill="var(--muted-foreground)"
-              fontFamily="monospace"
+              fontFamily="Geist Mono, monospace"
             >
               {p.period_label}
             </text>

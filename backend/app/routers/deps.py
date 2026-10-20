@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import uuid
-from typing import Annotated
+from typing import Annotated, TypeVar
 
 from fastapi import Depends, HTTPException, Path, status
 from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
 from app.db.session import get_db
+from app import errors
 from app.models import Company
 
 DbSession = Annotated[Session, Depends(get_db)]
@@ -29,3 +30,13 @@ def get_company(
 
 
 CurrentCompany = Annotated[Company, Depends(get_company)]
+
+
+T = TypeVar("T")
+
+
+def require(row: T | None, message: str) -> T:
+    """404 for a stage that has not run yet, with the stage named."""
+    if row is None:
+        raise errors.AppError(errors.NOT_FOUND, message)
+    return row

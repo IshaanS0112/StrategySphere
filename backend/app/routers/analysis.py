@@ -7,7 +7,7 @@ from fastapi import APIRouter
 from app import errors
 from app.db import queries
 from app.enums import MarginBasis
-from app.routers.deps import AppSettings, CurrentCompany, DbSession
+from app.routers.deps import AppSettings, CurrentCompany, DbSession, require
 from app.schemas import (
     MarketAttractivenessOut,
     PricingRecommendationOut,
@@ -35,12 +35,10 @@ def create_swot_analysis(company: CurrentCompany, db: DbSession, settings: AppSe
 
 @router.get("/{company_id}/swot-analysis", response_model=SwotAnalysisOut)
 def get_swot_analysis(company: CurrentCompany, db: DbSession):
-    row = queries.latest_swot(db, company.id)
-    if row is None:
-        raise errors.AppError(
-            errors.NOT_FOUND, "No SWOT analysis has been run for this company yet."
-        )
-    return row
+    return require(
+        queries.latest_swot(db, company.id),
+        "No SWOT analysis has been run for this company yet.",
+    )
 
 
 @router.post("/{company_id}/market-attractiveness", response_model=MarketAttractivenessOut)
@@ -57,12 +55,10 @@ def create_market_attractiveness(company: CurrentCompany, db: DbSession, setting
 
 @router.get("/{company_id}/market-attractiveness", response_model=MarketAttractivenessOut)
 def get_market_attractiveness(company: CurrentCompany, db: DbSession):
-    row = queries.latest_matrix(db, company.id)
-    if row is None:
-        raise errors.AppError(
-            errors.NOT_FOUND, "No market attractiveness result exists for this company yet."
-        )
-    return row
+    return require(
+        queries.latest_matrix(db, company.id),
+        "No market attractiveness result exists for this company yet.",
+    )
 
 
 @router.post("/{company_id}/pricing-recommendation", response_model=PricingRecommendationOut)
@@ -89,12 +85,10 @@ def create_pricing_recommendation(
 
 @router.get("/{company_id}/pricing-recommendation", response_model=PricingRecommendationOut)
 def get_pricing_recommendation(company: CurrentCompany, db: DbSession):
-    row = queries.latest_pricing(db, company.id)
-    if row is None:
-        raise errors.AppError(
-            errors.NOT_FOUND, "No pricing recommendation exists for this company yet."
-        )
-    return row
+    return require(
+        queries.latest_pricing(db, company.id),
+        "No pricing recommendation exists for this company yet.",
+    )
 
 
 @router.post("/{company_id}/generate-strategy-report", response_model=StrategyReportOut)
@@ -112,9 +106,7 @@ def generate_strategy_report(company: CurrentCompany, db: DbSession, settings: A
 
 @router.get("/{company_id}/strategy-report", response_model=StrategyReportOut)
 def get_strategy_report(company: CurrentCompany, db: DbSession):
-    row = queries.latest_report(db, company.id)
-    if row is None:
-        raise errors.AppError(
-            errors.NOT_FOUND, "No strategy report has been generated for this company yet."
-        )
-    return row
+    return require(
+        queries.latest_report(db, company.id),
+        "No strategy report has been generated for this company yet.",
+    )

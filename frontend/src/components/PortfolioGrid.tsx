@@ -1,4 +1,5 @@
 import type { AllocationEntry, AllocationRun } from "../api/types";
+import { QuadrantFrame, makeScales } from "./QuadrantChart";
 
 /**
  * Every business unit on one GE-McKinsey grid, sized by revenue, filled by what the
@@ -7,10 +8,7 @@ import type { AllocationEntry, AllocationRun } from "../api/types";
 
 const SIZE = 420;
 const PAD = 48;
-const MIN = 1;
-const MAX = 5;
-const LOW = 2.5;
-const HIGH = 3.5;
+const { scaleX, scaleY } = makeScales(SIZE, PAD);
 
 const OUTCOME_FILL: Record<string, string> = {
   FUNDED: "var(--success)",
@@ -27,15 +25,6 @@ const OUTCOME_COPY: Record<string, string> = {
   UNFUNDED: "nothing available by the time priority reached it",
   CONTRIBUTOR: "HARVEST_DIVEST — funds the pool rather than drawing from it",
 };
-
-function scaleX(value: number) {
-  return PAD + ((value - MIN) / (MAX - MIN)) * (SIZE - 2 * PAD);
-}
-
-function scaleY(value: number) {
-  // SVG y grows downward; attractiveness should grow upward.
-  return SIZE - PAD - ((value - MIN) / (MAX - MIN)) * (SIZE - 2 * PAD);
-}
 
 /** Radius from revenue, with AREA proportional to revenue. */
 function radiusFor(revenue: number | null, maxRevenue: number): number {
@@ -136,89 +125,7 @@ export default function PortfolioGrid({ run }: { run: AllocationRun }) {
           role="img"
           aria-label={`Portfolio grid: ${run.allocations.length} business units plotted by competitive strength and market attractiveness, sized by revenue`}
         >
-          {/* Same quadrant wash as the single-company matrix, so a unit's
-              position reads identically on both screens. */}
-          <rect
-            x={scaleX(MIN)}
-            y={scaleY(LOW)}
-            width={scaleX(LOW) - scaleX(MIN)}
-            height={scaleY(MIN) - scaleY(LOW)}
-            fill="var(--danger)"
-            fillOpacity={0.06}
-          />
-          <rect
-            x={scaleX(HIGH)}
-            y={scaleY(MAX)}
-            width={scaleX(MAX) - scaleX(HIGH)}
-            height={scaleY(HIGH) - scaleY(MAX)}
-            fill="var(--success)"
-            fillOpacity={0.06}
-          />
-          <rect
-            x={PAD}
-            y={PAD}
-            width={SIZE - 2 * PAD}
-            height={SIZE - 2 * PAD}
-            fill="none"
-            stroke="var(--border)"
-          />
-          {[LOW, HIGH].map((value) => (
-            <g key={value}>
-              <line
-                x1={scaleX(value)}
-                y1={PAD}
-                x2={scaleX(value)}
-                y2={SIZE - PAD}
-                stroke="var(--border-strong)"
-                strokeDasharray="2 4"
-              />
-              <line
-                x1={PAD}
-                y1={scaleY(value)}
-                x2={SIZE - PAD}
-                y2={scaleY(value)}
-                stroke="var(--border-strong)"
-                strokeDasharray="2 4"
-              />
-            </g>
-          ))}
-          {[MIN, LOW, HIGH, MAX].map((value) => (
-            <g key={`tick-${value}`}>
-              <text
-                x={scaleX(value)}
-                y={SIZE - PAD + 16}
-                textAnchor="middle"
-                fontSize={9}
-                fill="var(--text-subtle)"
-                fontFamily="JetBrains Mono, monospace"
-              >
-                {value}
-              </text>
-              <text
-                x={PAD - 9}
-                y={scaleY(value) + 3}
-                textAnchor="end"
-                fontSize={9}
-                fill="var(--text-subtle)"
-                fontFamily="JetBrains Mono, monospace"
-              >
-                {value}
-              </text>
-            </g>
-          ))}
-          <text x={SIZE / 2} y={SIZE - 8} textAnchor="middle" fontSize={9.5} fill="var(--muted-foreground)">
-            Competitive strength →
-          </text>
-          <text
-            x={-SIZE / 2}
-            y={13}
-            transform="rotate(-90)"
-            textAnchor="middle"
-            fontSize={9.5}
-            fill="var(--muted-foreground)"
-          >
-            Market attractiveness →
-          </text>
+          <QuadrantFrame size={SIZE} pad={PAD} />
           {run.allocations.map((entry) => (
             <Bubble key={entry.entity_key} entry={entry} maxRevenue={maxRevenue} />
           ))}
