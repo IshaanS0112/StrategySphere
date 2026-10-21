@@ -1,15 +1,34 @@
-"""Application configuration."""
+"""Application configuration.
 
+Infrastructure is configured here. The parameters that can change a computed
+figure live in the framework model (`data/framework.json`) and are overlaid onto
+these fields at load time, so the engines keep reading `settings.<field>` and
+nothing in services/ knows the difference. An environment variable always wins
+over the model file, because an operator overriding a value at run time is a
+deliberate act and should not be silently reverted.
+"""
+
+from dataclasses import dataclass
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.framework import DEFAULT_PATH, FIELD_MAP, FrameworkModel, load_framework
+
+# Resolved from the package, so it works whether the process starts in the repo
+# root or in backend/.
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     # --- Infrastructure -----------------------------------------------------
+    # Empty resolves to <repo>/data/framework.json; a missing file falls back to
+    # the defaults below, an invalid one is a hard failure.
+    framework_path: str = ""
     database_url: str = "postgresql+psycopg2://strategy:strategy@localhost:5432/strategysphere"
     cors_origins: str = "http://localhost:5173,http://localhost:3000"
 
@@ -267,6 +286,63 @@ class Settings(BaseSettings):
         return self
 
 
+@dataclass(frozen=True)
+class ActiveFramework:
+    """What is actually in force, and where each value came from."""
+
+    model: FrameworkModel | None
+    digest: str
+    source: str
+    env_overrides: tuple[str, ...]
+
+    def stamp(self) -> dict[str, object]:
+        """The block stamped into every stored calculation_basis."""
+        return {
+            "version": self.model.version if self.model else "defaults",
+            "digest": self.digest,
+            "source": self.source,
+            "env_overrides": list(self.env_overrides),
+        }
+
+
+def _resolve_framework_path(settings: Settings) -> Path:
+    if settings.framework_path:
+        return Path(settings.framework_path)
+    return REPO_ROOT / DEFAULT_PATH
+
+
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    base = Settings()
+    active = _load_active(base)
+    if active.model is None:
+        return base
+
+    values = active.model.flat()
+    # Anything the environment set explicitly keeps its value.
+    overlay = {
+        field: values[path]
+        for path, field in FIELD_MAP.items()
+        if field not in base.model_fields_set
+    }
+    return base.model_copy(update=overlay) if overlay else base
+
+
+def _load_active(base: Settings) -> ActiveFramework:
+    path = _resolve_framework_path(base)
+    if not path.exists():
+        # The system must still produce complete output, so absence degrades to
+        # the code defaults rather than refusing to start.
+        return ActiveFramework(None, "defaults", "defaults", ())
+
+    model = load_framework(path)
+    overrides = tuple(
+        sorted(field for field in FIELD_MAP.values() if field in base.model_fields_set)
+    )
+    return ActiveFramework(model, model.digest(), str(path.name), overrides)
+
+
+@lru_cache
+def get_framework() -> ActiveFramework:
+    """The framework model in force, for stamping and for GET /framework."""
+    return _load_active(Settings())

@@ -13,7 +13,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from sqlalchemy import inspect, text
 
 from app import errors, obs
-from app.config import get_settings
+from app.config import get_framework, get_settings
 from app.db.session import engine
 from app.services import cache
 from app.routers import analysis, companies, jobs as jobs_router, strategy_v2, strategy_v3
@@ -189,6 +189,28 @@ def metrics() -> Response:
         raise errors.AppError(errors.NOT_CONFIGURED, "Metrics are disabled by configuration.")
     obs.METRICS.set_gauge("app_uptime_seconds", round(time.time() - STARTED_AT, 1))
     return Response(content=obs.METRICS.render(), media_type="text/plain; version=0.0.4")
+
+
+@app.get("/framework", tags=["meta"])
+def framework() -> dict[str, object]:
+    """The framework model in force, and where each value came from.
+
+    `/methodology` says what the parameters are. This says which versioned
+    parameter set they came from, so a stored result's `framework.digest` can
+    be matched back to a file.
+    """
+    active = get_framework()
+    payload: dict[str, object] = {
+        **active.stamp(),
+        "parameters": active.model.flat() if active.model else {},
+        "note": (
+            "The digest is a hash of the parameter values only, so reformatting the "
+            "file or editing a _note does not change it. Every stored result carries "
+            "this block under calculation_basis.framework. Values named in "
+            "env_overrides came from the environment and not from the file."
+        ),
+    }
+    return payload
 
 
 @app.get("/methodology", tags=["meta"])

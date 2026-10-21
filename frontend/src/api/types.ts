@@ -337,3 +337,12 @@ export interface Problem {
   request_id?: string;
   [key: string]: unknown;
 }
+
+export interface ActiveFramework {
+  version: string;
+  digest: string;
+  source: string;
+  env_overrides: string[];
+  parameters: Record<string, number | string | boolean>;
+  note: string;
+}

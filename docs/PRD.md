@@ -118,6 +118,8 @@ benchmark-table cache · keyset pagination.
 3. **A second declared outcome measure** (TSR or margin expansion), chosen before
    the run.
 4. **Benchmark table versioning**, so a result records which table scored it.
+   Half of this shipped: `data/framework.json` versions the *parameters* and
+   every result carries its digest. The benchmark *table* is still unversioned.
 
 ### Rejected for V1–V3.1
 

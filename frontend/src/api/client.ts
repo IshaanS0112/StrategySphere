@@ -1,4 +1,5 @@
 import type {
+  ActiveFramework,
   AllocationRun,
   BenchmarkProvenance,
   Company,
@@ -106,6 +107,7 @@ export interface CompetitorDraft {
 
 export const api = {
   methodology: () => request<Methodology>("/methodology"),
+  framework: () => request<ActiveFramework>("/framework"),
 
   listCompanies: (params?: {
     limit?: number;

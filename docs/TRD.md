@@ -38,6 +38,7 @@ network. Exactly two modules in that package cross the line, both deliberately:
 | `app/services/edgar` | Outbound HTTP, caching, rate limiting | Be called from a request path synchronously |
 | `app/db` | Session, the read layer, cursor pagination | Interpret a result |
 | `app/models` | Table definitions | Contain methods that compute |
+| `app/framework.py` | Validate the parameter set, compute its digest | Know what any parameter means |
 
 ---
 
@@ -126,6 +127,7 @@ Every stage is `POST` to run, `GET` to read the latest.
 | `POST` | `/benchmarks/build` | `202` + `Location`; `out` restricted to relative paths under `data/` |
 | `GET` | `/benchmarks/provenance` | Where the live table came from |
 | `GET` | `/jobs`, `/jobs/{id}` (sets `Retry-After: 2`), `POST /jobs/{id}/cancel` | |
+| `GET` | `/framework` | The active parameter set, its digest, its source, and which fields the environment overrode |
 | `GET` | `/methodology` | Serves an ETag; answers a matching request with `304` |
 | `GET` | `/health`, `/ready`, `/metrics` | `/metrics` is `include_in_schema=False` |
 
@@ -198,10 +200,25 @@ matter:
 | `VALIDATION_RANDOM_SEED` | `20260908` | The published permutation tests use this |
 | `API_PROXY_TARGET` | `http://localhost:8000` | Frontend dev proxy only |
 
-Every threshold in the framework is a setting, not a literal: quadrant
-thresholds, axis weights, the neutral band, HHI bands, Porter coverage minimums.
-Changing one changes the output, which is the point — they are documented
-choices rather than hidden constants.
+Every threshold in the framework is a parameter, not a literal. The 43 that can
+change a computed figure live in **`data/framework.json`**, not in the
+environment: quadrant thresholds, axis weights, the neutral band and its impact
+buckets, HHI bands, Porter coverage minimums, the uncertainty seed and draw
+count, the harvest contribution rate.
+
+The file is validated as a set rather than one field at a time — axis weights
+must sum to 1.0, thresholds must be ordered, the borderline margin cannot be
+wide enough to swallow the middle quadrant — and carries a **digest** over the
+parameter values, stamped into every stored result. A verdict therefore records
+the parameterisation that produced it, and `GET /framework` maps a digest back
+to a file.
+
+Precedence is deliberate: an environment variable overrides the file, because an
+operator setting one at run time is a deliberate act. Overridden fields are
+listed in `env_overrides` on every stamp, so an override cannot hide. A missing
+file degrades to the code defaults, because the system must still produce
+complete output; an *invalid* file refuses to start, because a wrong parameter
+set computes quietly, which is worse than not computing.
 
 **Monitoring.** `/metrics` in Prometheus text format, labelled by route template
 so cardinality stays bounded. `/health` is liveness, `/ready` checks the
@@ -221,7 +238,7 @@ socket.
 |---|---|---|
 | No auth on a mutating API | High if exposed | Documented; mitigation is deployment topology |
 | Backtest look-ahead bias | High | Published in `validation_results.md`; fix is V4 |
-| Results do not record which benchmark table scored them | Medium | Known gap; table versioning is a V4 candidate |
+| Results do not record which benchmark table scored them | Medium | **Half closed.** Every result now carries `calculation_basis.framework` — the digest of the parameter set that produced it. The benchmark *table* is still unversioned, so a result records its thresholds but not which sector medians it compared against. That half is V4 |
 | `jobs` is single-process; two API processes both reap | Medium | Fine for the intended single-process deployment, wrong under a replica set |
 | EDGAR tag drift breaks resolution | Medium | Ordered candidate tags + coverage published per metric + CI fixture diff |
 | No request rate limiting | Low locally | `RATE_LIMITED` exists in the taxonomy but nothing emits it yet |

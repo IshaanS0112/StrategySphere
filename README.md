@@ -66,6 +66,11 @@ result carries a `calculation_basis` naming the inputs and the comparison. The
 dashed node is the only place a model speaks, and removing it degrades the output
 to a deterministic template rather than breaking it.
 
+Which thresholds and weights were in force is itself a versioned artifact:
+[`data/framework.json`](data/framework.json) holds all 43 parameters that can
+change a figure, validated as a set, and its digest is stamped into every stored
+result. A verdict records the parameterisation that produced it.
+
 **Every stage has an Inspect button**, so that claim is something you check rather
 than something you are told. It opens the stored basis: the benchmark and its
 provenance, the scoring thresholds, and a per-metric trace you can do the
@@ -142,6 +147,7 @@ backend/app/db/          session · queries (the read layer) · pagination
 backend/alembic/         0001 V1 · 0002 V2 · 0003 V3 · 0004 V3.1
 backend/scripts/         load a case · build benchmarks · run the backtest
 frontend/src/            one component per analysis stage
+data/framework.json      the 43 parameters that can change a figure, versioned
 data/                    case studies · the CY2024 table · two EDGAR panels
 docs/                    architecture · methodology · validation · running
 ```

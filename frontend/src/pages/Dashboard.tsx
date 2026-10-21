@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { api } from "../api/client";
-import type { BenchmarkProvenance, Company, Methodology } from "../api/types";
+import type { ActiveFramework, BenchmarkProvenance, Company, Methodology } from "../api/types";
 import { CASE_STUDIES } from "../data/caseStudies";
 
 /**
@@ -56,6 +56,7 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [companies, setCompanies] = useState<Company[]>([]);
   const [methodology, setMethodology] = useState<Methodology | null>(null);
+  const [framework, setFramework] = useState<ActiveFramework | null>(null);
   const [provenance, setProvenance] = useState<BenchmarkProvenance | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [seeding, setSeeding] = useState<string | null>(null);
@@ -71,6 +72,7 @@ export default function Dashboard() {
   useEffect(() => {
     void refresh();
     api.methodology().then(setMethodology).catch(() => undefined);
+    api.framework().then(setFramework).catch(() => undefined);
     api.benchmarkProvenance().then(setProvenance).catch(() => undefined);
   }, []);
 
@@ -232,6 +234,30 @@ export default function Dashboard() {
               ▸
             </span>
           </summary>
+          {framework ? (
+            <dl className="mt-4 grid gap-x-6 gap-y-2 border-b border-border pb-4 sm:grid-cols-3">
+              {[
+                ["Parameter set", `v${framework.version}`],
+                ["Digest", framework.digest],
+                [
+                  "From",
+                  framework.env_overrides.length
+                    ? `${framework.source} · ${framework.env_overrides.length} env override(s)`
+                    : framework.source,
+                ],
+              ].map(([key, value]) => (
+                <div key={key}>
+                  <dt className="label">{key}</dt>
+                  <dd className="num text-xs text-foreground">{value}</dd>
+                </div>
+              ))}
+              <p className="prose-muted sm:col-span-3">
+                Every stored result carries this digest, so a verdict records the thresholds and
+                weights that produced it. <code className="text-2xs">GET /framework</code>
+              </p>
+            </dl>
+          ) : null}
+
           <ul className="mt-4 grid gap-1.5 sm:grid-cols-2">
             {methodology.frameworks.map((framework) => (
               <li key={framework} className="flex gap-2 text-xs text-muted">

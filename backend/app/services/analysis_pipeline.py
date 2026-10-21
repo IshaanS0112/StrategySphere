@@ -7,7 +7,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.config import Settings
+from app.config import Settings, get_framework
 from app.enums import MarginBasis
 from sqlalchemy import select
 
@@ -31,6 +31,17 @@ from app.services.pricing_engine import PricingResult, run_pricing_engine
 from app.services.swot_engine import SwotResult, run_swot_analysis
 
 logger = logging.getLogger(__name__)
+
+
+def stamped(basis: dict[str, Any] | None) -> dict[str, Any]:
+    """Record which parameterisation produced this result.
+
+    A stored verdict is only recomputable if you know the thresholds and weights
+    that were in force, and those are a file that can change between runs.
+    """
+    out = dict(basis or {})
+    out["framework"] = get_framework().stamp()
+    return out
 
 
 def competitor_payload(competitor: Competitor) -> dict[str, Any]:
@@ -72,7 +83,7 @@ def run_swot(db: Session, company: Company, settings: Settings) -> SwotAnalysis:
         weaknesses=[f.to_dict() for f in result.weaknesses],
         opportunities=[f.to_dict() for f in result.opportunities],
         threats=[f.to_dict() for f in result.threats],
-        calculation_basis=result.calculation_basis,
+        calculation_basis=stamped(result.calculation_basis),
     )
     db.add(row)
     db.commit()
@@ -135,7 +146,7 @@ def run_attractiveness(
         competitive_strength_score=result.competitive_strength_score,
         quadrant=result.quadrant.value,
         borderline=result.borderline,
-        calculation_basis=basis,
+        calculation_basis=stamped(basis),
     )
     db.add(row)
     db.commit()
@@ -169,7 +180,7 @@ def run_pricing(
         margin_basis=result.margin_basis.value,
         recommended_price_range=result.recommended_price_range,
         reasoning=result.reasoning,
-        calculation_basis=result.calculation_basis,
+        calculation_basis=stamped(result.calculation_basis),
     )
     db.add(row)
     db.commit()
@@ -234,7 +245,7 @@ def run_report(db: Session, company: Company, settings: Settings) -> StrategyRep
 
     row = StrategyReport(
         company_id=company.id,
-        structured_context=context,
+        structured_context=stamped(context),
         ai_narrative=narrative,
         narrative_source=narrative.get("generated_by"),
     )
@@ -270,7 +281,7 @@ def run_porters(db: Session, company: Company, settings: Settings) -> PortersAna
             result.industry_attractiveness.value if result.industry_attractiveness else None
         ),
         forces_scored=result.forces_scored,
-        calculation_basis=basis,
+        calculation_basis=stamped(basis),
     )
     db.add(row)
     db.commit()
@@ -452,7 +463,7 @@ def run_uncertainty(
         verdict_stability=result.verdict_stability.value,
         draws=result.draws,
         seed=result.seed,
-        calculation_basis=result.calculation_basis,
+        calculation_basis=stamped(result.calculation_basis),
     )
     db.add(stored)
     db.commit()
@@ -535,7 +546,7 @@ def run_allocation(
         unfunded=result.unfunded,
         marginal_unit=result.marginal_unit,
         harvest_contribution=result.harvest_contribution,
-        calculation_basis=basis,
+        calculation_basis=stamped(basis),
     )
     db.add(row)
     db.commit()
