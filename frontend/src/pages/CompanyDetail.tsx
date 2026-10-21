@@ -16,7 +16,7 @@ import type {
   UncertaintyAnalysis,
 } from "../api/types";
 import { useBreadcrumb } from "../components/AppShell";
-import CopyButton from "../components/CopyButton";
+import BasisInspector from "../components/BasisInspector";
 import AttractivenessMatrix from "../components/AttractivenessMatrix";
 import PortersView from "../components/PortersView";
 import ScenarioPanel from "../components/ScenarioPanel";
@@ -55,6 +55,8 @@ function StageShell({
   subtitle,
   action,
   done,
+  basis,
+  generatedAt,
   children,
 }: {
   id: string;
@@ -63,8 +65,12 @@ function StageShell({
   subtitle: string;
   action: React.ReactNode;
   done?: boolean;
+  basis?: Record<string, unknown> | null;
+  generatedAt?: string | null;
   children?: React.ReactNode;
 }) {
+  const [inspecting, setInspecting] = useState(false);
+
   return (
     <section id={id} className="scroll-mt-20">
       <div className="rule" />
@@ -84,9 +90,33 @@ function StageShell({
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">{subtitle}</p>
           </div>
         </div>
-        <div className="shrink-0">{action}</div>
+        <div className="flex shrink-0 items-center gap-2">
+          {basis ? (
+            <button
+              type="button"
+              onClick={() => setInspecting(true)}
+              className="btn-ghost h-7 gap-1.5 px-2 text-2xs"
+              title="Show the inputs this stage's figures were computed from"
+            >
+              <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <circle cx="7" cy="7" r="4.5" />
+                <path d="m10.5 10.5 3 3" strokeLinecap="round" />
+              </svg>
+              Inspect
+            </button>
+          ) : null}
+          {action}
+        </div>
       </div>
       <div className="pl-0 sm:pl-10">{children}</div>
+
+      <BasisInspector
+        title={title}
+        basis={basis}
+        generatedAt={generatedAt}
+        open={inspecting}
+        onClose={() => setInspecting(false)}
+      />
     </section>
   );
 }
@@ -119,6 +149,7 @@ export default function CompanyDetail() {
   const [basis, setBasis] = useState("MARGIN");
 
   const toast = useToast();
+  const [inspectingHeader, setInspectingHeader] = useState(false);
   const [busy, setBusy] = useState<Stage | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -301,7 +332,16 @@ export default function CompanyDetail() {
             <Link to="/portfolios" className="btn-ghost">
               Portfolio
             </Link>
-            {matrix ? <CopyButton value={matrix.calculation_basis} /> : null}
+            {matrix ? (
+              <button
+                type="button"
+                onClick={() => setInspectingHeader(true)}
+                className="btn-ghost"
+                title="Show the inputs these figures were computed from"
+              >
+                Inspect
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -341,6 +381,16 @@ export default function CompanyDetail() {
         </p>
       </header>
 
+      {matrix ? (
+        <BasisInspector
+          title="GE-McKinsey matrix"
+          basis={matrix.calculation_basis}
+          generatedAt={matrix.calculated_at}
+          open={inspectingHeader}
+          onClose={() => setInspectingHeader(false)}
+        />
+      ) : null}
+
       {error && (
         <p className="panel border-danger/40 bg-danger/5 p-3 text-xs text-danger">
           {error}
@@ -351,6 +401,8 @@ export default function CompanyDetail() {
         <div className="min-w-0 space-y-10">
       <StageShell
         id="stage-swot"
+        basis={swot?.calculation_basis}
+        generatedAt={swot?.generated_at}
         index={1}
         done={Boolean(swot)}
         title="SWOT scoring"
@@ -370,6 +422,8 @@ export default function CompanyDetail() {
 
       <StageShell
         id="stage-matrix"
+        basis={matrix?.calculation_basis}
+        generatedAt={matrix?.calculated_at}
         index={2}
         done={Boolean(matrix)}
         title="GE-McKinsey matrix"
@@ -396,6 +450,8 @@ export default function CompanyDetail() {
 
       <StageShell
         id="stage-pricing"
+        basis={pricing?.calculation_basis}
+        generatedAt={pricing?.calculated_at}
         index={3}
         done={Boolean(pricing)}
         title="Pricing"
@@ -459,6 +515,8 @@ export default function CompanyDetail() {
 
       <StageShell
         id="stage-report"
+        basis={report?.structured_context}
+        generatedAt={report?.generated_at}
         index={4}
         done={Boolean(report)}
         title="Executive report"
@@ -485,6 +543,8 @@ export default function CompanyDetail() {
 
       <StageShell
         id="stage-porters"
+        basis={porters?.calculation_basis}
+        generatedAt={porters?.generated_at}
         index={5}
         done={Boolean(porters)}
         title="Porter's Five Forces"
@@ -525,6 +585,8 @@ export default function CompanyDetail() {
 
       <StageShell
         id="stage-uncertainty"
+        basis={uncertainty?.calculation_basis}
+        generatedAt={uncertainty?.generated_at}
         index={7}
         done={Boolean(uncertainty)}
         title="Uncertainty"

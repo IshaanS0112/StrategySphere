@@ -66,6 +66,13 @@ result carries a `calculation_basis` naming the inputs and the comparison. The
 dashed node is the only place a model speaks, and removing it degrades the output
 to a deterministic template rather than breaking it.
 
+**Every stage has an Inspect button**, so that claim is something you check rather
+than something you are told. It opens the stored basis: the benchmark and its
+provenance, the scoring thresholds, and a per-metric trace you can do the
+arithmetic on by hand.
+
+![The basis inspector: the benchmark, its provenance, the thresholds, and a per-metric trace](docs/images/inspector.jpg)
+
 ![The GE-McKinsey stage: verdict, axis inputs, and the market structure behind them](docs/images/matrix.jpg)
 
 ---
