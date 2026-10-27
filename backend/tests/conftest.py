@@ -13,7 +13,7 @@ import pytest
 # so the first read of DATABASE_URL is the one that sticks.
 _TMP_DB = Path(tempfile.mkdtemp(prefix="strategysphere-tests-")) / "test.db"
 os.environ["DATABASE_URL"] = f"sqlite:///{_TMP_DB}"
-os.environ.setdefault("ANTHROPIC_API_KEY", "")
+os.environ.setdefault("LLM_BASE_URL", "")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 

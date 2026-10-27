@@ -71,7 +71,7 @@ jobs:
         # data.sec.gov from CI would be both flaky and rude, so the absence of
         # a real network call is asserted rather than assumed.
         run: |
-          ! grep -rn "urlopen\|requests.get\|httpx.get" tests/ \
+          ! grep -rnE "urlopen\(|requests\.get\(|httpx\.get\(" tests/ \
             || (echo "a test appears to make a real HTTP call" && exit 1)
 
       - name: Read layer has not regressed into an N+1

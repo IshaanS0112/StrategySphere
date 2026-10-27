@@ -13,7 +13,8 @@ Requires Docker, or Python 3.10+ and Node 18+.
 git clone https://github.com/IshaanS0112/StrategySphere-AI.git
 cd StrategySphere-AI
 
-export ANTHROPIC_API_KEY=sk-...      # optional; without it, reports use the fallback
+export LLM_BASE_URL=https://api.openai.com/v1 LLM_MODEL=gpt-4o-mini LLM_API_KEY=sk-...  # optional
+# or a local model: LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=llama3.1
 docker compose up --build
 ```
 

@@ -33,8 +33,11 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://localhost:3000"
 
     # --- LLM ----------------------------------------------------------------
-    anthropic_api_key: str = ""
-    anthropic_model: str = "claude-sonnet-4-5"
+    # Any OpenAI-compatible /chat/completions endpoint: a hosted provider, or a
+    # local server such as Ollama or LM Studio. Unset means template narration.
+    llm_base_url: str = ""
+    llm_api_key: str = ""
+    llm_model: str = ""
     llm_timeout_seconds: float = 30.0
     llm_max_tokens: int = 1600
 

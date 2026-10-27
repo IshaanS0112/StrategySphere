@@ -72,9 +72,9 @@ async def lifespan(_: FastAPI):
             "No EDGAR_USER_AGENT configured. The API runs normally; rebuilding the "
             "benchmark table from data.sec.gov requires one and will refuse without it."
         )
-    if not settings.anthropic_api_key:
+    if not (settings.llm_base_url and settings.llm_model):
         logger.info(
-            "no ANTHROPIC_API_KEY configured; strategy reports use the deterministic "
+            "no LLM endpoint configured; strategy reports use the deterministic "
             "template fallback - every number is identical, only the prose is missing"
         )
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import urllib.request
 from typing import Any
 
 from app.config import Settings
@@ -216,12 +217,10 @@ def _fallback_recommendation(position: dict[str, Any], pricing: dict[str, Any] |
 def _validate_narrative(raw: str, context: dict[str, Any]) -> dict[str, Any]:
     """Parse the model output and strip anything not backed by the context."""
     text = raw.strip()
-    if text.startswith("```"):
-        # Defensive: the contract says no code fences, models sometimes add them.
-        text = text.split("```")[1]
-        if text.startswith("json"):
-            text = text[4:]
-        text = text.strip()
+    # The contract says JSON only; models sometimes wrap it in fences or prose.
+    start, end = text.find("{"), text.rfind("}")
+    if start != -1 and end > start:
+        text = text[start : end + 1]
 
     parsed = json.loads(text)
     if not isinstance(parsed, dict):
@@ -261,29 +260,40 @@ def _validate_narrative(raw: str, context: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _chat(settings: Settings, messages: list[dict[str, str]]) -> str:
+    """One call to an OpenAI-compatible /chat/completions endpoint."""
+    headers = {"Content-Type": "application/json"}
+    if settings.llm_api_key:
+        headers["Authorization"] = f"Bearer {settings.llm_api_key}"
+    body = {
+        "model": settings.llm_model,
+        "max_tokens": settings.llm_max_tokens,
+        "temperature": 0,
+        "messages": messages,
+    }
+    request = urllib.request.Request(
+        settings.llm_base_url.rstrip("/") + "/chat/completions",
+        data=json.dumps(body).encode(),
+        headers=headers,
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=settings.llm_timeout_seconds) as response:  # noqa: S310
+        return json.loads(response.read())["choices"][0]["message"]["content"]
+
+
 def generate_narrative(context: dict[str, Any], settings: Settings) -> dict[str, Any]:
     """Narrate the context via the LLM, or return the template fallback on any failure."""
-    if not settings.anthropic_api_key:
-        return _fallback_narrative(context, "no ANTHROPIC_API_KEY configured")
+    if not (settings.llm_base_url and settings.llm_model):
+        return _fallback_narrative(context, "no LLM endpoint configured")
 
     try:
-        from anthropic import Anthropic
-
-        client = Anthropic(
-            api_key=settings.anthropic_api_key, timeout=settings.llm_timeout_seconds
-        )
-        response = client.messages.create(
-            model=settings.anthropic_model,
-            max_tokens=settings.llm_max_tokens,
-            system=SYSTEM_PROMPT,
-            messages=[
+        raw = _chat(
+            settings,
+            [
+                {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": json.dumps(context, indent=2, default=str)},
-                # Prefilling the opening brace makes the JSON-only contract
-                # mechanical rather than a request the model may preamble past.
-                {"role": "assistant", "content": "{"},
             ],
         )
-        raw = "{" + response.content[0].text
         return _validate_narrative(raw, context)
 
     except json.JSONDecodeError as exc:

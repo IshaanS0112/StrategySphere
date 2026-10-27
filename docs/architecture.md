@@ -10,7 +10,7 @@ React dashboard ◄──► FastAPI ──► PostgreSQL
   SWOT engine    GE-McKinsey      Pricing        Report generator
         │          matrix          engine       (structured → LLM)
         │               │              │               │
-        └──── market_structure ────────┘          Claude API
+        └──── market_structure ────────┘           LLM API  
                     (HHI)                     (narration only)
 ```
 

@@ -77,7 +77,7 @@ the user check rather than by assertion.
 | Too few peers and no benchmark table | Factor is dropped and counted, not guessed |
 | Metric not derivable from XBRL | Declared `NOT_DERIVABLE`; never estimated |
 | Budget below the sum of floors | `409 BUDGET_INFEASIBLE`; nothing partial is written |
-| No `ANTHROPIC_API_KEY` | Deterministic template, labelled `template_fallback` |
+| No LLM endpoint configured | Deterministic template, labelled `template_fallback` |
 | EDGAR unreachable or `--offline` with a cold cache | Build fails loudly; no empty table is written |
 | Worker crashes mid-job | Reaper marks the job failed on a stale heartbeat |
 

@@ -32,7 +32,7 @@ This is the design decision the rest of the project hangs off.
 
 Every number in a generated report exists in `structured_context` before any model is called. That context is stored in the database, returned by `GET /companies/{id}/strategy-report`, and rendered in the UI behind a **"show structured context (pre-LLM)"** toggle. Any factor name the model cites that isn't in the grid is dropped and counted. If the model call fails, times out, or returns malformed JSON, a template produces the same report from the same numbers.
 
-**With no `ANTHROPIC_API_KEY` configured at all, the system still produces complete strategy reports.**
+**With no LLM endpoint configured at all, the system still produces complete strategy reports.**
 
 `GET /methodology` returns every weight and threshold currently in force, so the claim that the scores are computed is checkable without reading the source.
 

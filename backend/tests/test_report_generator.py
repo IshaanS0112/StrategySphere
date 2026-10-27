@@ -177,11 +177,16 @@ class TestValidation:
             report_generator._validate_narrative("[1, 2, 3]", context)
 
 
+LLM_SETTINGS = Settings(
+    _env_file=None, llm_base_url="http://llm.invalid/v1", llm_model="test-model"
+)
+
+
 class TestFallback:
     def test_no_api_key_produces_a_complete_report(self, context):
         narrative = report_generator.generate_narrative(context, Settings(_env_file=None))
         assert narrative["generated_by"] == NarrativeSource.TEMPLATE_FALLBACK.value
-        assert narrative["fallback_reason"] == "no ANTHROPIC_API_KEY configured"
+        assert narrative["fallback_reason"] == "no LLM endpoint configured"
         for key in (
             "executive_summary",
             "strategic_position",
@@ -216,46 +221,21 @@ class TestFallback:
         assert "LOW" in narrative["recommendation"]
 
     def test_model_failure_falls_back_rather_than_raising(self, context, monkeypatch):
-        settings = Settings(_env_file=None, anthropic_api_key="sk-test-not-real")
+        def refuse(_settings, _messages):
+            raise RuntimeError("connection refused")
 
-        class ExplodingAnthropic:
-            def __init__(self, **_kwargs):
-                raise RuntimeError("connection refused")
-
-        import anthropic
-
-        monkeypatch.setattr(anthropic, "Anthropic", ExplodingAnthropic)
-        narrative = report_generator.generate_narrative(context, settings)
+        monkeypatch.setattr(report_generator, "_chat", refuse)
+        narrative = report_generator.generate_narrative(context, LLM_SETTINGS)
         assert narrative["generated_by"] == NarrativeSource.TEMPLATE_FALLBACK.value
         assert "connection refused" in narrative["fallback_reason"]
 
     def test_unparseable_model_output_falls_back(self, context, monkeypatch):
-        settings = Settings(_env_file=None, anthropic_api_key="sk-test-not-real")
-
-        class Block:
-            text = 'this is not json at all", }'
-
-        class Response:
-            content = [Block()]
-
-        class FakeMessages:
-            def create(self, **_kwargs):
-                return Response()
-
-        class FakeAnthropic:
-            def __init__(self, **_kwargs):
-                self.messages = FakeMessages()
-
-        import anthropic
-
-        monkeypatch.setattr(anthropic, "Anthropic", FakeAnthropic)
-        narrative = report_generator.generate_narrative(context, settings)
+        monkeypatch.setattr(report_generator, "_chat", lambda *_: 'this is not json at all", }')
+        narrative = report_generator.generate_narrative(context, LLM_SETTINGS)
         assert narrative["generated_by"] == NarrativeSource.TEMPLATE_FALLBACK.value
         assert "unparseable" in narrative["fallback_reason"]
 
     def test_successful_model_call_is_used_and_validated(self, context, monkeypatch):
-        settings = Settings(_env_file=None, anthropic_api_key="sk-test-not-real")
-
         payload = json.dumps(
             {
                 "executive_summary": "Attractiveness 3.9 against strength 3.0.",
@@ -267,26 +247,12 @@ class TestFallback:
                 "pricing_rationale": "Blended anchors.",
                 "recommendation": "Invest selectively.",
             }
-        )[1:]  # the client prefills the opening brace
-
-        class Block:
-            text = payload
-
-        class Response:
-            content = [Block()]
-
-        class FakeMessages:
-            def create(self, **_kwargs):
-                return Response()
-
-        class FakeAnthropic:
-            def __init__(self, **_kwargs):
-                self.messages = FakeMessages()
-
-        import anthropic
-
-        monkeypatch.setattr(anthropic, "Anthropic", FakeAnthropic)
-        narrative = report_generator.generate_narrative(context, settings)
+        )
+        # Fenced and prefaced, as models often return it despite the contract.
+        monkeypatch.setattr(
+            report_generator, "_chat", lambda *_: f"Here you go:\n```json\n{payload}\n```"
+        )
+        narrative = report_generator.generate_narrative(context, LLM_SETTINGS)
         assert narrative["generated_by"] == NarrativeSource.LLM.value
         assert [f["factor"] for f in narrative["key_factors"]] == ["Operating margin"]
         assert narrative["dropped_citations"] == 1

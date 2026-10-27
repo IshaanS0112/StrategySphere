@@ -19,7 +19,7 @@ React 18 + TS (Vite)          nginx / vite dev proxy          FastAPI
                                                                  │
                             ┌────────────────────────────────────┼───────────────┐
                             ▼                                    ▼               ▼
-                    PostgreSQL 16 / SQLite              services/edgar/     Anthropic API
+                    PostgreSQL 16 / SQLite              services/edgar/     LLM endpoint 
                     13 tables, Alembic                 the only outbound    narration only,
                     JSON + UUID dialect variants       caller; data.sec.gov  optional
 ```
@@ -166,7 +166,7 @@ Anyone who can reach it can read and delete every company.
 | Path traversal | Both job endpoints that accept an `out` path (`/benchmarks/build`, `/validation/panels`) reject absolute paths, `..` segments, and anything outside `data/`. The shared validator is `_contained_in_data` in `app/schemas` |
 | SSRF | The EDGAR client refuses any host outside `data.sec.gov` / `www.sec.gov` |
 | Outbound rate | Token bucket, 5 req/s default under the published 10, `burst` 1, thread-safe |
-| Secrets | `ANTHROPIC_API_KEY` and `EDGAR_USER_AGENT` from env only. `.env` is gitignored and no secret is committed |
+| Secrets | `LLM_API_KEY` and `EDGAR_USER_AGENT` from env only. `.env` is gitignored and no secret is committed |
 | Contact disclosure | `EDGAR_USER_AGENT` must contain a contact address — SEC requires it. It is a real email, so it stays in env and never in the repo |
 | Logs | JSON, with a request id per line. Payloads are not logged |
 | CORS | Explicit origin allowlist, default `localhost:5173,localhost:3000` |
@@ -190,7 +190,8 @@ matter:
 | Variable | Default | Notes |
 |---|---|---|
 | `DATABASE_URL` | PostgreSQL localhost | SQLite works for everything |
-| `ANTHROPIC_API_KEY` | *(empty)* | Empty means template fallback, not failure |
+| `LLM_BASE_URL` / `LLM_MODEL` | *(empty)* | Any OpenAI-compatible endpoint, hosted or local. Empty means template fallback, not failure |
+| `LLM_API_KEY` | *(empty)* | Sent as a bearer token; optional for local servers |
 | `EDGAR_USER_AGENT` | *(empty, required)* | No default. SEC requires a contact address |
 | `EDGAR_REQUESTS_PER_SECOND` | `5.0` | Published ceiling is 10 |
 | `EDGAR_OFFLINE` | `false` | Cache-only; fails loudly rather than fetching |

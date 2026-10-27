@@ -22,7 +22,9 @@ services:
       context: ./backend
     environment:
       DATABASE_URL: postgresql+psycopg2://strategy:strategy@db:5432/strategysphere
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
       CORS_ORIGINS: http://localhost:5173,http://localhost:3000
       # V3 ships a real table: sector medians built from SEC XBRL filings,
       # committed at data/benchmarks/ and mounted read-only below. Point this
