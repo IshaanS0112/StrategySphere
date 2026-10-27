@@ -13,7 +13,6 @@ from app.models import (
     MarketAttractiveness,
     PortersAnalysis,
     PricingRecommendation,
-    Scenario,
     StrategyReport,
     SwotAnalysis,
     UncertaintyAnalysis,
@@ -113,7 +112,3 @@ def companies_for_entity(db: Session, entity_key: str) -> list[Company]:
             .order_by(Company.period_end.asc().nulls_last(), Company.created_at.asc())
         )
     )
-
-
-def count_companies(db: Session) -> int:
-    return int(db.scalar(select(func.count()).select_from(Company)) or 0)

@@ -308,24 +308,6 @@ export interface Page<T> {
   total: number | null;
 }
 
-export type JobState = "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "CANCELLED";
-
-export interface Job {
-  id: string;
-  kind: string;
-  state: JobState;
-  params: Record<string, any>;
-  result: Record<string, any> | null;
-  error: string | null;
-  progress: number;
-  message: string | null;
-  request_id: string | null;
-  created_at: string | null;
-  started_at: string | null;
-  finished_at: string | null;
-  duration_seconds: number | null;
-}
-
 /** RFC 9457 problem details, which is what every error response now is. */
 export interface Problem {
   type: string;

@@ -69,20 +69,6 @@ def sector_for_sic(sic: int | str | None) -> str:
     return UNCLASSIFIED
 
 
-def describe_sic(sic: int | str | None) -> str:
-    """Human-readable SIC block name, for the provenance trace."""
-    if sic is None:
-        return "no SIC reported"
-    try:
-        code = int(str(sic).strip())
-    except (TypeError, ValueError):
-        return f"unparseable SIC {sic!r}"
-    for entry in SIC_RANGES:
-        if entry.contains(code):
-            return f"{code} {entry.description}"
-    return f"{code} outside the mapped ranges"
-
-
 def sic_from_submissions(payload: dict) -> tuple[str, str]:
     """Extract ``(sic, sicDescription)`` from a submissions payload, defensively."""
     sic = payload.get("sic")

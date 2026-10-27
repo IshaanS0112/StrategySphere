@@ -4,7 +4,6 @@ import type {
   BenchmarkProvenance,
   Company,
   Competitor,
-  Job,
   MarketAttractiveness,
   Methodology,
   PortersAnalysis,
@@ -194,7 +193,6 @@ export const api = {
     request<UncertaintyAnalysis>(`/companies/${id}/uncertainty`),
 
   listPortfolios: () => request<Portfolio[]>("/portfolios"),
-  getPortfolio: (id: string) => request<Portfolio>(`/portfolios/${id}`),
   createPortfolio: (body: {
     name: string;
     description?: string;
@@ -207,8 +205,6 @@ export const api = {
     }[];
   }) =>
     request<Portfolio>("/portfolios", { method: "POST", body: JSON.stringify(body) }),
-  deletePortfolio: (id: string) =>
-    request<void>(`/portfolios/${id}`, { method: "DELETE" }),
   allocate: (id: string, body: { budget?: number }) =>
     request<AllocationRun>(`/portfolios/${id}/allocate`, {
       method: "POST",
@@ -218,22 +214,6 @@ export const api = {
 
   benchmarkProvenance: () => request<BenchmarkProvenance>("/benchmarks/provenance"),
 
-  listJobs: (params?: { kind?: string; state?: string; limit?: number }) => {
-    const query = new URLSearchParams();
-    for (const [key, value] of Object.entries(params ?? {})) {
-      if (value !== undefined) query.set(key, String(value));
-    }
-    const suffix = query.toString() ? `?${query}` : "";
-    return request<Job[]>(`/jobs${suffix}`);
-  },
-  getJob: (id: string) => request<Job>(`/jobs/${id}`),
-  cancelJob: (id: string) =>
-    request<Job>(`/jobs/${id}/cancel`, { method: "POST" }),
-  buildBenchmarks: (body: { period?: string; sic_limit?: number; offline?: boolean }) =>
-    request<Job>("/benchmarks/build", { method: "POST", body: JSON.stringify(body) }),
-
-  listEntities: () =>
-    request<{ entity_key: string; name: string; periods: (string | null)[] }[]>("/entities"),
   getTimeline: (entityKey: string) =>
     request<Timeline>(`/entities/${entityKey}/timeline`),
 };

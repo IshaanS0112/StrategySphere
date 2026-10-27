@@ -23,10 +23,6 @@ _route: ContextVar[str] = ContextVar("route", default="-")
 REQUEST_ID_HEADER = "X-Request-ID"
 
 
-def current_request_id() -> str:
-    return _request_id.get()
-
-
 def new_request_id() -> str:
     return uuid.uuid4().hex[:16]
 

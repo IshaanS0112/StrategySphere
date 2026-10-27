@@ -256,24 +256,6 @@ def load_benchmark_table(path: str | None = None) -> BenchmarkTable:
     )
 
 
-def load_industry_benchmarks(path: str | None = None) -> tuple[dict[str, dict[str, float]], str]:
-    """Back-compatible ``(table, provenance)`` for callers that only want numbers."""
-    table = load_benchmark_table(path)
-    return table.rows, table.provenance
-
-
-def industry_benchmark(
-    table: dict[str, dict[str, float]], industry: str | None, metric_key: str
-) -> float | None:
-    """Industry-specific band, falling back to the generic row."""
-    key = (industry or "").strip().lower()
-    for candidate in (key, "_default"):
-        row = table.get(candidate)
-        if row and metric_key in row:
-            return float(row[metric_key])
-    return None
-
-
 def peer_median(peer_financials: list[dict], metric_key: str, minimum: int) -> float | None:
     """Median of the peers that actually reported ``metric_key``."""
     values = [

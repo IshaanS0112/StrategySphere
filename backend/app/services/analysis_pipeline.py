@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session
 
 from app.config import Settings, get_framework
 from app.enums import MarginBasis
-from sqlalchemy import select
 
 from app.models import (
     AllocationRun,
