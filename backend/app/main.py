@@ -93,7 +93,7 @@ settings = get_settings()
 
 app = FastAPI(
     title="StrategySphere API",
-    version="3.1.0",
+    version="3.2.0",
     description=(
         "Executive decision intelligence. A SWOT scoring engine benchmarked against "
         "peer financials or sector medians built from SEC XBRL filings, a "

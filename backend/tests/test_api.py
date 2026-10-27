@@ -76,7 +76,7 @@ class TestMeta:
     def test_health(self, client):
         body = client.get("/health").json()
         assert body["status"] == "ok"
-        assert body["version"] == "3.1.0"
+        assert body["version"] == "3.2.0"
 
     def test_methodology_exposes_the_parameter_set(self, client):
         body = client.get("/methodology").json()

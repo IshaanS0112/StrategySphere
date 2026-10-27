@@ -10,8 +10,8 @@ install is sound. The README keeps only the three-command path.
 Requires Docker, or Python 3.10+ and Node 18+.
 
 ```bash
-git clone https://github.com/IshaanS0112/StrategySphere-AI.git
-cd StrategySphere-AI
+git clone https://github.com/IshaanS0112/StrategySphere.git
+cd StrategySphere
 
 export LLM_BASE_URL=https://api.openai.com/v1 LLM_MODEL=gpt-4o-mini LLM_API_KEY=sk-...  # optional
 # or a local model: LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=llama3.1

@@ -1,6 +1,6 @@
 # StrategySphere — Product Requirements
 
-**Status: as-built, v3.1.0.** This documents a shipped system, not a plan. Where a
+**Status: as-built, v3.2.0.** This documents a shipped system, not a plan. Where a
 requirement was considered and rejected it is listed under Non-goals with the
 reason, because the rejections are the design.
 
@@ -107,6 +107,13 @@ portfolio capital allocation · the validation actually run and published.
 Single-row read layer · background jobs with cancellation and a reaper ·
 RFC 9457 error taxonomy · request ids, JSON logs, Prometheus metrics ·
 benchmark-table cache · keyset pagination.
+
+### Shipped — V3.2
+
+Versioned framework model (`data/framework.json`, 43 parameters validated as a
+set, digest stamped into every result) · per-stage basis inspector ·
+provider-neutral narration over any OpenAI-compatible endpoint · Paper design
+system with a lint-enforced token layer · command palette, toasts, skeletons.
 
 ### Next (V4 candidates, in priority order)
 

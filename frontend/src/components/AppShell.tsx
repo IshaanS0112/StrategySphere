@@ -204,7 +204,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </ul>
 
           <a
-            href="https://github.com/IshaanS0112/StrategySphere-AI/tree/main/docs"
+            href="https://github.com/IshaanS0112/StrategySphere/tree/main/docs"
             target="_blank"
             rel="noreferrer"
             title="Documentation"
